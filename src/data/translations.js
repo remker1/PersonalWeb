@@ -5,6 +5,7 @@ const translations = {
       experience: "Experience",
       projects: "Projects",
       photography: "Photography",
+      testers: "Device Tests",
       contact: "Contact",
     },
     hero: {
@@ -61,6 +62,7 @@ const translations = {
       experience: "经历",
       projects: "项目",
       photography: "摄影",
+      testers: "设备测试",
       contact: "联系",
     },
     hero: {
@@ -114,6 +116,7 @@ const translations = {
       experience: "Expérience",
       projects: "Projets",
       photography: "Photographie",
+      testers: "Tests d'appareil",
       contact: "Contact",
     },
     hero: {
