@@ -45,16 +45,112 @@ function detectGpu() {
   }
 }
 
-function formatBytes(bytes) {
-  if (!Number.isFinite(bytes) || bytes < 0) return null;
-  const units = ["B", "KB", "MB", "GB", "TB"];
-  let i = 0;
-  let v = bytes;
-  while (v >= 1024 && i < units.length - 1) {
-    v /= 1024;
-    i += 1;
+/* ── optional: read exact specs from a system command the user runs ──
+   The command is read-only (no admin). Its output is parsed locally here;
+   nothing the user pastes or drops is ever uploaded. */
+
+const REPORT_COMMANDS = [
+  {
+    os: "Windows",
+    icon: "🪟",
+    stepsKey: "prStepsWindows",
+    cmd: `$c=Get-CimInstance Win32_ComputerSystem;$p=Get-CimInstance Win32_Processor;$g=Get-CimInstance Win32_VideoController;$d=Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3';'ComputerName: '+$c.Name;'Model: '+$c.Model;'Memory: '+$c.TotalPhysicalMemory;'CPU: '+($p.Name -join ', ');'Threads: '+(($p.NumberOfLogicalProcessors|Measure-Object -Sum).Sum);'GPU: '+($g.Name -join ', ');$d|%{'Disk: '+$_.DeviceID+' '+$_.Size+' '+$_.FreeSpace}`,
+  },
+  {
+    os: "macOS",
+    icon: "🍎",
+    stepsKey: "prStepsMac",
+    cmd: "system_profiler SPHardwareDataType SPDisplaysDataType SPStorageDataType",
+  },
+  {
+    os: "Linux",
+    icon: "🐧",
+    stepsKey: "prStepsLinux",
+    cmd: `echo "Host: $(hostname)"; lscpu | grep -E "^Model name|^CPU\\(s\\):"; echo "Mem: $(free -m | awk '/Mem:/{print $2}') MB"; echo "GPU: $(lspci | grep -iE 'vga|3d' | sed 's/.*: //' | paste -sd ', ' -)"; df -B1 --total | awk '/total/{print "Disk: "$2" "$4}'`,
+  },
+];
+
+function formatSize(bytes) {
+  const gib = bytes / 2 ** 30;
+  if (!Number.isFinite(gib) || gib <= 0) return null;
+  if (gib >= 1024) return `${(gib / 1024).toFixed(gib / 1024 >= 10 ? 0 : 1)} TB`;
+  return `${gib.toFixed(gib >= 100 ? 0 : 1)} GB`;
+}
+
+// Windows: labelled lines from the PowerShell command above.
+function parseWindowsReport(text) {
+  if (!/^(ComputerName|CPU|GPU):/im.test(text)) return null;
+  const grab = (label) => {
+    const m = text.match(new RegExp(`^${label}:\\s*(.+)$`, "im"));
+    return m && m[1].trim() ? m[1].trim() : null;
+  };
+  const name = grab("ComputerName");
+  const model = grab("Model");
+  const mem = grab("Memory");
+  const out = {};
+  if (name || model) out.deviceName = [name, model].filter(Boolean).join(" · ");
+  if (grab("CPU")) out.cpu = grab("CPU");
+  if (grab("Threads")) out.threads = grab("Threads");
+  if (mem && Number(mem) > 0) out.memory = formatSize(Number(mem));
+  if (grab("GPU")) out.gpu = grab("GPU");
+  let size = 0;
+  let free = 0;
+  let hasDisk = false;
+  for (const m of text.matchAll(/^Disk:\s*\S+\s+(\d+)\s+(\d+)/gim)) {
+    size += Number(m[1]);
+    free += Number(m[2]);
+    hasDisk = true;
   }
-  return `${v.toFixed(v >= 10 || i === 0 ? 0 : 1)} ${units[i]}`;
+  if (hasDisk && size > 0) out.disk = `${formatSize(free)} / ${formatSize(size)}`;
+  return Object.keys(out).length ? out : null;
+}
+
+// macOS: `system_profiler` human-readable output.
+function parseMacReport(text) {
+  if (!/Model Name:|Chip:|Chipset Model:/i.test(text)) return null;
+  const grab = (label) => {
+    const m = text.match(new RegExp(`${label}:\\s*(.+)`, "i"));
+    return m && m[1].trim() ? m[1].trim() : null;
+  };
+  const out = {};
+  if (grab("Model Name")) out.deviceName = grab("Model Name");
+  const chip = grab("Chip") || grab("Processor Name");
+  if (chip) out.cpu = chip;
+  if (grab("Total Number of Cores")) out.threads = grab("Total Number of Cores");
+  if (grab("Memory")) out.memory = grab("Memory");
+  if (grab("Chipset Model")) out.gpu = grab("Chipset Model");
+  const cap = text.match(/Capacity:\s*([\d.,]+\s*[KMGT]B)/i);
+  const avail = text.match(/(?:Available|Free)[^:]*:\s*([\d.,]+\s*[KMGT]B)/i);
+  if (cap) out.disk = avail ? `${avail[1]} / ${cap[1]}` : cap[1];
+  return Object.keys(out).length ? out : null;
+}
+
+// Linux: labelled lines from the shell command above.
+function parseLinuxReport(text) {
+  if (!/^(Host|GPU|Disk):|Model name:/im.test(text)) return null;
+  const grab = (re) => {
+    const m = text.match(re);
+    return m && m[1].trim() ? m[1].trim() : null;
+  };
+  const out = {};
+  if (grab(/^Host:\s*(.+)$/im)) out.deviceName = grab(/^Host:\s*(.+)$/im);
+  if (grab(/Model name:\s*(.+)/i)) out.cpu = grab(/Model name:\s*(.+)/i);
+  if (grab(/^CPU\(s\):\s*(\d+)/im)) out.threads = grab(/^CPU\(s\):\s*(\d+)/im);
+  const memMB = grab(/^Mem:\s*(\d+)\s*MB/im);
+  if (memMB) out.memory = `${(Number(memMB) / 1024).toFixed(1)} GB`;
+  if (grab(/^GPU:\s*(.+)$/im)) out.gpu = grab(/^GPU:\s*(.+)$/im);
+  const disk = text.match(/^Disk:\s*(\d+)\s+(\d+)/im);
+  if (disk && Number(disk[1]) > 0)
+    out.disk = `${formatSize(Number(disk[2]))} / ${formatSize(Number(disk[1]))}`;
+  return Object.keys(out).length ? out : null;
+}
+
+function parseSystemReport(text) {
+  return (
+    parseWindowsReport(text) ||
+    parseMacReport(text) ||
+    parseLinuxReport(text)
+  );
 }
 
 export default function DeviceInformation() {
@@ -65,12 +161,15 @@ export default function DeviceInformation() {
     architecture: null,
     model: null,
     platformVersion: null,
-    storage: null,
     cameras: null,
     microphones: null,
     speakers: null,
   });
   const [copied, setCopied] = useState(false);
+  const [copiedCmd, setCopiedCmd] = useState(null);
+  const [reportText, setReportText] = useState("");
+  const [report, setReport] = useState(null);
+  const [reportStatus, setReportStatus] = useState(null); // "ok" | "fail" | null
 
   // Synchronous, always-available readings.
   const base = useMemo(() => {
@@ -121,17 +220,6 @@ export default function DeviceInformation() {
             model: d.model || null,
             platformVersion: d.platformVersion || null,
           });
-        })
-        .catch(() => {});
-    }
-
-    if (navigator.storage && navigator.storage.estimate) {
-      navigator.storage
-        .estimate()
-        .then((est) => {
-          const usage = formatBytes(est.usage ?? 0);
-          const quota = formatBytes(est.quota);
-          set({ storage: quota ? `${usage} / ${quota}` : null });
         })
         .catch(() => {});
     }
@@ -229,7 +317,6 @@ export default function DeviceInformation() {
           label: t("diCookies"),
           value: base.cookies ? t("diEnabled") : t("diDisabled"),
         },
-        { label: t("diStorage"), value: extra.storage || na },
         {
           label: t("diCameras"),
           value: extra.cameras == null ? na : String(extra.cameras),
@@ -246,8 +333,61 @@ export default function DeviceInformation() {
     },
   ];
 
+  // ── system-command report helpers ──
+  const primaryOs = /Windows/i.test(base.os)
+    ? "Windows"
+    : /mac|iOS/i.test(base.os)
+    ? "macOS"
+    : /Linux|CrOS/i.test(base.os)
+    ? "Linux"
+    : null;
+  const primaryCmd = REPORT_COMMANDS.find((c) => c.os === primaryOs);
+  const otherCmds = REPORT_COMMANDS.filter((c) => c !== primaryCmd);
+
+  const copyCmd = async (cmd) => {
+    try {
+      await navigator.clipboard.writeText(cmd);
+      setCopiedCmd(cmd);
+      setTimeout(() => setCopiedCmd(null), 1500);
+    } catch {
+      /* clipboard unavailable */
+    }
+  };
+
+  const importReport = (text) => {
+    setReportText(text);
+    if (!text.trim()) {
+      setReport(null);
+      setReportStatus(null);
+      return;
+    }
+    const parsed = parseSystemReport(text);
+    if (parsed) {
+      setReport(parsed);
+      setReportStatus("ok");
+    } else {
+      setReport(null);
+      setReportStatus("fail");
+    }
+  };
+
+  const importReportFile = async (file) => {
+    if (file) importReport(await file.text());
+  };
+
+  const reportRows = report
+    ? [
+        { label: t("prDeviceName"), value: report.deviceName },
+        { label: t("prCpu"), value: report.cpu },
+        { label: t("prThreads"), value: report.threads },
+        { label: t("prMemory"), value: report.memory },
+        { label: t("prGpu"), value: report.gpu },
+        { label: t("prDisk"), value: report.disk },
+      ].filter((r) => r.value)
+    : [];
+
   const handleCopy = async () => {
-    const report = sections
+    const reportStr = sections
       .map(
         (s) =>
           `${s.title}\n` +
@@ -255,7 +395,7 @@ export default function DeviceInformation() {
       )
       .join("\n\n");
     try {
-      await navigator.clipboard.writeText(report);
+      await navigator.clipboard.writeText(reportStr);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -304,6 +444,137 @@ export default function DeviceInformation() {
             </dl>
           </div>
         ))}
+      </div>
+
+      {/* ── exact specs from a system command the user runs ── */}
+      <div className="mt-10 rounded-2xl border border-border bg-bg-card p-6">
+        <h2 className="text-lg font-semibold">{t("prTitle")}</h2>
+        <p className="mt-2 text-sm text-text-secondary max-w-2xl">
+          {t("prIntro")}
+        </p>
+
+        {primaryCmd && (
+          <div className="mt-5 rounded-xl border border-accent/40 bg-accent/5 p-4">
+            <p className="text-sm">
+              <span className="mr-1.5" aria-hidden>
+                {primaryCmd.icon}
+              </span>
+              <strong>{primaryCmd.os}</strong>
+              <span className="text-text-secondary">
+                {" "}
+                — {t(primaryCmd.stepsKey)}
+              </span>
+            </p>
+            <button
+              onClick={() => copyCmd(primaryCmd.cmd)}
+              className="mt-3 w-full text-left font-mono text-xs px-3 py-2 rounded-lg border border-border bg-bg-primary hover:border-accent/60 transition-colors break-all"
+              title={t("prCopy")}
+            >
+              {copiedCmd === primaryCmd.cmd
+                ? `✓ ${t("prCopied")}`
+                : `$ ${primaryCmd.cmd}`}
+            </button>
+            <button
+              type="button"
+              onClick={() => copyCmd(primaryCmd.cmd)}
+              className="mt-3 px-4 py-2 rounded-full text-sm font-medium bg-accent text-bg-primary hover:bg-accent-hover transition-colors"
+            >
+              {copiedCmd === primaryCmd.cmd ? `✓ ${t("prCopied")}` : t("prCopy")}
+            </button>
+          </div>
+        )}
+
+        <div
+          className="mt-5 rounded-xl border-2 border-dashed border-border p-4 transition-colors focus-within:border-accent/60"
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            const file = e.dataTransfer.files?.[0];
+            if (file) importReportFile(file);
+            else importReport(e.dataTransfer.getData("text"));
+          }}
+        >
+          <textarea
+            value={reportText}
+            onChange={(e) => importReport(e.target.value)}
+            rows={4}
+            spellCheck={false}
+            placeholder={t("prPlaceholder")}
+            className="w-full rounded-lg border border-border bg-bg-primary px-3 py-2 font-mono text-xs text-text-primary outline-none focus:border-accent resize-y"
+          />
+          {reportStatus && (
+            <div className="mt-2 flex items-center gap-3">
+              <p
+                className={`text-sm ${
+                  reportStatus === "ok" ? "text-green-500" : "text-amber-500"
+                }`}
+              >
+                {reportStatus === "ok" ? t("prOk") : t("prFail")}
+              </p>
+              {reportText && (
+                <button
+                  onClick={() => importReport("")}
+                  className="ml-auto text-xs text-text-muted hover:text-text-primary underline"
+                >
+                  {t("prClear")}
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+
+        {reportRows.length > 0 && (
+          <div className="mt-5 rounded-xl border border-green-500/40 bg-green-500/5 p-5">
+            <h3 className="text-sm font-semibold text-green-600 dark:text-green-400">
+              ✓ {t("prResultTitle")}
+            </h3>
+            <dl className="mt-3 divide-y divide-border">
+              {reportRows.map((row) => (
+                <div
+                  key={row.label}
+                  className="flex items-start justify-between gap-4 py-2.5"
+                >
+                  <dt className="text-sm text-text-muted shrink-0">
+                    {row.label}
+                  </dt>
+                  <dd className="text-sm font-medium text-text-primary text-right break-words">
+                    {row.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        )}
+
+        <details className="mt-5 border-t border-border pt-4">
+          <summary className="cursor-pointer text-sm font-medium text-accent">
+            {t("prOther")}
+          </summary>
+          <div className="mt-3 grid gap-4 text-sm text-text-muted lg:grid-cols-2">
+            {(primaryCmd ? otherCmds : REPORT_COMMANDS).map(
+              ({ os, icon, stepsKey, cmd }) => (
+                <div key={os}>
+                  <p>
+                    <span className="mr-1" aria-hidden>
+                      {icon}
+                    </span>
+                    <strong className="text-text-secondary">{os}:</strong>{" "}
+                    {t(stepsKey)}
+                  </p>
+                  <button
+                    onClick={() => copyCmd(cmd)}
+                    className="mt-2 w-full text-left font-mono text-xs px-3 py-2 rounded-lg border border-border bg-bg-secondary hover:border-accent/60 transition-colors break-all"
+                    title={t("prCopy")}
+                  >
+                    {copiedCmd === cmd ? `✓ ${t("prCopied")}` : `$ ${cmd}`}
+                  </button>
+                </div>
+              )
+            )}
+          </div>
+        </details>
+
+        <p className="mt-4 text-xs text-text-muted">💡 {t("prPrivacy")}</p>
       </div>
 
       <p className="mt-8 text-center text-sm text-text-muted max-w-xl mx-auto">
