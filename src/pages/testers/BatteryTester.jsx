@@ -131,9 +131,9 @@ function Metric({ label, value }) {
   );
 }
 
-export default function BatteryTester() {
+export default function BatteryTester({ embedded = false }) {
   const t = useT();
-  useDocTitle(t("battery"));
+  useDocTitle(embedded ? null : t("battery"));
 
   const [supported, setSupported] = useState(() =>
     typeof navigator !== "undefined" && typeof navigator.getBattery === "function" ? null : false,
@@ -261,7 +261,11 @@ export default function BatteryTester() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-2">🔋 {t("battery")}</h1>
+      {embedded ? (
+        <h2 className="text-lg font-semibold mb-2">🔋 {t("battery")}</h2>
+      ) : (
+        <h1 className="text-2xl font-bold mb-2">🔋 {t("battery")}</h1>
+      )}
       <p className="text-sm text-text-muted mb-6">{t("btIntro")}</p>
 
       {supported === false && (

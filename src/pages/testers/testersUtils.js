@@ -28,7 +28,7 @@ const dict = {
     keyboardDesc: "Press every key and see it light up. US and Canadian French layouts for Windows and Mac.",
     webcamDesc: "Check your camera feed, resolution and frame rate, and take a test snapshot.",
     audioDesc: "Play left/right channel music, watch your mic level, and record a playback test.",
-    deviceDesc: "View your system, browser, display, connection and available device information.",
+    deviceDesc: "View your system, browser, display, connection, battery health and available device information.",
     networkDesc: "Measure latency, jitter, packet loss, download speed and upload speed.",
     contactDeveloperDesc: "Report a problem, suggest a test or send a message directly to the developer.",
     open: "Open tester",
@@ -321,7 +321,7 @@ const dict = {
     keyboardDesc: "按下每个按键即可看到高亮反馈，支持 Windows 和 Mac 的 US、加拿大法语布局。",
     webcamDesc: "查看摄像头画面、分辨率和帧率，还可以拍一张测试快照。",
     audioDesc: "播放左右声道测试音乐，实时查看麦克风音量，并录音回放测试。",
-    deviceDesc: "集中查看系统、浏览器、屏幕、网络和可用设备信息。",
+    deviceDesc: "集中查看系统、浏览器、屏幕、网络、电池健康度和可用设备信息。",
     networkDesc: "检测延迟、抖动、丢包率、下载速度和上传速度。",
     contactDeveloperDesc: "报告问题、建议新的测试项目，或直接给开发者留言。",
     open: "开始测试",
@@ -603,7 +603,7 @@ const dict = {
     keyboardDesc: "Appuyez sur chaque touche pour la voir s'illuminer. Dispositions US et français canadien pour Windows et Mac.",
     webcamDesc: "Vérifiez l'image de votre caméra, la résolution et la fréquence d'images, et prenez une capture d'essai.",
     audioDesc: "Jouez de la musique sur les canaux gauche/droite, surveillez le micro et testez un enregistrement.",
-    deviceDesc: "Consultez les informations du système, du navigateur, de l'écran, du réseau et des périphériques.",
+    deviceDesc: "Consultez les informations du système, du navigateur, de l'écran, du réseau, la santé de la batterie et les périphériques.",
     networkDesc: "Mesurez la latence, la gigue, la perte de paquets et les débits descendant et montant.",
     contactDeveloperDesc: "Signalez un problème, proposez un test ou envoyez un message au développeur.",
     open: "Ouvrir le testeur",
@@ -887,6 +887,7 @@ export function useT() {
 
 export function useDocTitle(suffix) {
   useEffect(() => {
+    if (suffix == null) return undefined; // embedded: leave the title to the parent page
     const prev = document.title;
     document.title = suffix ? `${suffix} · testers.remker1.dev` : "testers.remker1.dev";
     return () => {

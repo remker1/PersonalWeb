@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useDocTitle, useT } from "./testersUtils";
+import BatteryTester from "./BatteryTester";
 
 /* ── collectors: everything reads locally, nothing is uploaded ── */
 
@@ -613,6 +614,11 @@ export default function DeviceInformation() {
             </dl>
           </div>
         ))}
+      </div>
+
+      {/* ── battery: live status + capacity-based health ── */}
+      <div className="mt-10 border-t border-border pt-8">
+        <BatteryTester embedded />
       </div>
 
       <p className="mt-8 text-center text-sm text-text-muted max-w-xl mx-auto">

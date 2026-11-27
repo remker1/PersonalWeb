@@ -7,7 +7,6 @@ import AudioTester from "./AudioTester";
 import TrackpadTester from "./MouseTester";
 import ScreenTester from "./ScreenTester";
 import TouchTester from "./TouchTester";
-import BatteryTester from "./BatteryTester";
 import DeviceInformation from "./DeviceInformation";
 import NetworkTester from "./NetworkTester";
 import DeveloperContact from "./DeveloperContact";
@@ -26,7 +25,7 @@ export default function TestersApp() {
         <Route path="mouse" element={<Navigate to={tPath("/trackpad")} replace />} />
         <Route path="screen" element={<ScreenTester />} />
         <Route path="touch" element={<TouchTester />} />
-        <Route path="battery" element={<BatteryTester />} />
+        <Route path="battery" element={<Navigate to={tPath("/device")} replace />} />
         <Route path="device" element={<DeviceInformation />} />
         <Route path="network" element={<NetworkTester />} />
         <Route path="contact" element={<DeveloperContact />} />
