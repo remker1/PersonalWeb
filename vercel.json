@@ -13,5 +13,11 @@
     "api/**/*.js": {
       "maxDuration": 10
     }
-  }
+  },
+  "crons": [
+    {
+      "path": "/api/visits?cron=1",
+      "schedule": "0 6 * * *"
+    }
+  ]
 }

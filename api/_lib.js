@@ -176,3 +176,41 @@ export async function sendWebsiteErrorNotification({ message, stack, source, pag
     /* error reporting must never create another application failure */
   }
 }
+
+/** Send the daily visitor summary to Discord (reuses the existing website webhook). */
+export async function sendDailyVisitorsReport({ date, main, testers }) {
+  const webhookUrl =
+    process.env.DISCORD_WEBSITE_WEBHOOK_URL || process.env.DISCORD_WEBHOOK_URL || "";
+  if (!webhookUrl) return false;
+
+  const totalVisitors = (main.visitors || 0) + (testers.visitors || 0);
+  const totalViews = (main.views || 0) + (testers.views || 0);
+  const line = (s) => `**${s.visitors}** visitors · ${s.views} views`;
+
+  try {
+    const response = await fetch(webhookUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        username: "Personal Website Stats",
+        allowed_mentions: { parse: [] },
+        embeds: [
+          {
+            title: `📊 Visitors on ${date}`,
+            color: 0x5865f2,
+            fields: [
+              { name: "Main site · remker1.dev", value: line(main) },
+              { name: "Testers · testers.remker1.dev", value: line(testers) },
+              { name: "Total", value: `**${totalVisitors}** visitors · ${totalViews} views` },
+            ],
+            footer: { text: "Unique visitors are de-duplicated per day by a hashed IP + browser." },
+            timestamp: new Date().toISOString(),
+          },
+        ],
+      }),
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}
