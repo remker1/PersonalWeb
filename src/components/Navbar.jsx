@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
 import { useLanguage } from "../contexts/LanguageContext";
 import { useTheme } from "../contexts/ThemeContext";
@@ -9,7 +8,7 @@ const navKeys = [
   { key: "about", href: "#about" },
   { key: "experience", href: "#experience" },
   { key: "projects", href: "#projects" },
-  { key: "testers", href: "/testers", route: true },
+  { key: "testers", href: "https://testers.remker1.dev" },
   { key: "contact", href: "#contact" },
 ];
 
@@ -56,25 +55,15 @@ export default function Navbar() {
 
         {/* Desktop links + controls */}
         <div className="hidden md:flex items-center gap-6">
-          {navKeys.map((link) =>
-            link.route ? (
-              <Link
-                key={link.href}
-                to={link.href}
-                className="text-sm text-text-secondary hover:text-text-primary transition-colors"
-              >
-                {t.nav[link.key]}
-              </Link>
-            ) : (
-              <a
-                key={link.href}
-                href={link.href}
-                className="text-sm text-text-secondary hover:text-text-primary transition-colors"
-              >
-                {t.nav[link.key]}
-              </a>
-            )
-          )}
+          {navKeys.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              className="text-sm text-text-secondary hover:text-text-primary transition-colors"
+            >
+              {t.nav[link.key]}
+            </a>
+          ))}
 
           <div className="w-px h-5 bg-border" />
 
