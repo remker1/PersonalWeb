@@ -230,7 +230,7 @@ const dict = {
     diUnavailable: "Not exposed by this browser",
     prTitle: "Read exact specs from your system",
     prIntro:
-      "The card above comes from the browser, which rounds or hides many values. Run the read-only command for your system below, then paste the output (or drop the saved .txt) to fill in the exact processor, memory, graphics and disk — including real disk capacity, which browsers can't read.",
+      "The cards below come from the browser, which rounds or hides many values. Run the read-only command for your system, then paste the output (or drop the saved .txt) — the exact processor, memory, graphics and disk, including real disk capacity that browsers can't read, replace the values in the cards below.",
     prStepsWindows:
       "Press Win+R, type powershell, press Enter. Paste this command and press Enter, then select all of the output, copy it, and paste it below.",
     prStepsMac:
@@ -248,6 +248,7 @@ const dict = {
       "Parsing happens entirely on your device. Nothing you paste or drop is uploaded.",
     prOther: "Commands for other systems",
     prResultTitle: "From your system",
+    prExactTag: "from your system",
     prClear: "Clear",
     prDeviceName: "Computer / model",
     prCpu: "Processor",
@@ -513,7 +514,7 @@ const dict = {
     diUnavailable: "当前浏览器未提供",
     prTitle: "从系统命令精确读取",
     prIntro:
-      "上面的卡片来自浏览器,很多值被四舍五入或隐藏了。在下面运行适合你系统的只读命令,再把输出(或保存的 .txt)粘贴进来,就能填出精确的处理器、内存、显卡和硬盘——包括浏览器读不到的真实硬盘容量。",
+      "下面的卡片来自浏览器,很多值被四舍五入或隐藏了。运行适合你系统的只读命令,再把输出(或保存的 .txt)粘贴进来,精确的处理器、内存、显卡和硬盘——包括浏览器读不到的真实硬盘容量——就会直接替换下方卡片里的对应数值。",
     prStepsWindows:
       "按 Win+R,输入 powershell 回车。粘贴此命令并回车,然后全选输出、复制,粘贴到下面。",
     prStepsMac:
@@ -527,6 +528,7 @@ const dict = {
     prPrivacy: "解析全程在你的设备上进行,粘贴或拖入的内容不会上传。",
     prOther: "其他系统的命令",
     prResultTitle: "来自你的系统",
+    prExactTag: "来自系统",
     prClear: "清除",
     prDeviceName: "电脑名 / 机型",
     prCpu: "处理器",
@@ -795,7 +797,7 @@ const dict = {
     diUnavailable: "Non fourni par ce navigateur",
     prTitle: "Lire les specs exactes depuis votre système",
     prIntro:
-      "La carte ci-dessus vient du navigateur, qui arrondit ou masque beaucoup de valeurs. Exécutez la commande en lecture seule correspondant à votre système, puis collez la sortie (ou déposez le .txt enregistré) pour remplir le processeur, la mémoire, la carte graphique et le disque exacts — y compris la capacité réelle du disque, que les navigateurs ne peuvent pas lire.",
+      "Les cartes ci-dessous viennent du navigateur, qui arrondit ou masque beaucoup de valeurs. Exécutez la commande en lecture seule correspondant à votre système, puis collez la sortie (ou déposez le .txt enregistré) — le processeur, la mémoire, la carte graphique et le disque exacts, y compris la capacité réelle du disque que les navigateurs ne peuvent pas lire, remplacent les valeurs des cartes ci-dessous.",
     prStepsWindows:
       "Appuyez sur Win+R, tapez powershell, Entrée. Collez cette commande et Entrée, puis sélectionnez toute la sortie, copiez-la et collez-la ci-dessous.",
     prStepsMac:
@@ -813,6 +815,7 @@ const dict = {
       "L'analyse se fait entièrement sur votre appareil. Rien de ce que vous collez ou déposez n'est envoyé.",
     prOther: "Commandes pour les autres systèmes",
     prResultTitle: "Depuis votre système",
+    prExactTag: "depuis votre système",
     prClear: "Effacer",
     prDeviceName: "Nom / modèle de l'ordinateur",
     prCpu: "Processeur",

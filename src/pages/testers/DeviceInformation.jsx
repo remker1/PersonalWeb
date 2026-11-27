@@ -251,21 +251,43 @@ export default function DeviceInformation() {
       ? `${base.os} ${extra.platformVersion}`
       : base.os;
 
+  // Exact values parsed from the user's system command override the browser's
+  // rounded/hidden readings in the cards below.
+  const rep = report || {};
+  const threadsValue = rep.threads
+    ? /^\d+$/.test(rep.threads)
+      ? `${rep.threads} ${t("diThreads")}`
+      : rep.threads
+    : base.cpu
+    ? `${base.cpu} ${t("diThreads")}`
+    : na;
+
+  const systemRows = [
+    { label: t("diOs"), value: osValue },
+    { label: t("diBrowser"), value: base.browser },
+    { label: t("diArchitecture"), value: extra.architecture || na },
+    {
+      label: t("diModel"),
+      value: rep.deviceName || extra.model || na,
+      exact: !!rep.deviceName,
+    },
+  ];
+  if (rep.cpu) systemRows.push({ label: t("prCpu"), value: rep.cpu, exact: true });
+  systemRows.push(
+    { label: t("diCpu"), value: threadsValue, exact: !!rep.threads },
+    {
+      label: t("diMemory"),
+      value: rep.memory || (base.memory ? `≈ ${base.memory} GB` : na),
+      exact: !!rep.memory,
+    },
+    { label: t("diGpu"), value: rep.gpu || base.gpu || na, exact: !!rep.gpu }
+  );
+  if (rep.disk) systemRows.push({ label: t("prDisk"), value: rep.disk, exact: true });
+
   const sections = [
     {
       title: t("diSystem"),
-      rows: [
-        { label: t("diOs"), value: osValue },
-        { label: t("diBrowser"), value: base.browser },
-        { label: t("diArchitecture"), value: extra.architecture || na },
-        { label: t("diModel"), value: extra.model || na },
-        {
-          label: t("diCpu"),
-          value: base.cpu ? `${base.cpu} ${t("diThreads")}` : na,
-        },
-        { label: t("diMemory"), value: base.memory ? `≈ ${base.memory} GB` : na },
-        { label: t("diGpu"), value: base.gpu || na },
-      ],
+      rows: systemRows,
     },
     {
       title: t("diDisplay"),
@@ -375,17 +397,6 @@ export default function DeviceInformation() {
     if (file) importReport(await file.text());
   };
 
-  const reportRows = report
-    ? [
-        { label: t("prDeviceName"), value: report.deviceName },
-        { label: t("prCpu"), value: report.cpu },
-        { label: t("prThreads"), value: report.threads },
-        { label: t("prMemory"), value: report.memory },
-        { label: t("prGpu"), value: report.gpu },
-        { label: t("prDisk"), value: report.disk },
-      ].filter((r) => r.value)
-    : [];
-
   const handleCopy = async () => {
     const reportStr = sections
       .map(
@@ -410,44 +421,8 @@ export default function DeviceInformation() {
         <p className="mt-3 text-text-secondary max-w-2xl">{t("diIntro")}</p>
       </div>
 
-      <div className="mb-6">
-        <button
-          onClick={handleCopy}
-          className="inline-flex items-center gap-2 rounded-full border border-border bg-bg-card px-4 py-2 text-sm font-medium text-text-primary transition-colors hover:border-accent hover:text-accent"
-        >
-          <span aria-hidden>{copied ? "✓" : "📋"}</span>
-          {copied ? t("diCopied") : t("diCopy")}
-        </button>
-      </div>
-
-      <div className="grid gap-6 sm:grid-cols-2">
-        {sections.map((section) => (
-          <div
-            key={section.title}
-            className="rounded-2xl border border-border bg-bg-card p-6"
-          >
-            <h2 className="text-lg font-semibold">{section.title}</h2>
-            <dl className="mt-4 divide-y divide-border">
-              {section.rows.map((row) => (
-                <div
-                  key={row.label}
-                  className="flex items-start justify-between gap-4 py-2.5"
-                >
-                  <dt className="text-sm text-text-muted shrink-0">
-                    {row.label}
-                  </dt>
-                  <dd className="text-sm font-medium text-text-primary text-right break-words">
-                    {row.value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        ))}
-      </div>
-
-      {/* ── exact specs from a system command the user runs ── */}
-      <div className="mt-10 rounded-2xl border border-border bg-bg-card p-6">
+      {/* ── exact specs from a system command the user runs (fills the cards below) ── */}
+      <div className="rounded-2xl border border-border bg-bg-card p-6">
         <h2 className="text-lg font-semibold">{t("prTitle")}</h2>
         <p className="mt-2 text-sm text-text-secondary max-w-2xl">
           {t("prIntro")}
@@ -523,29 +498,6 @@ export default function DeviceInformation() {
           )}
         </div>
 
-        {reportRows.length > 0 && (
-          <div className="mt-5 rounded-xl border border-green-500/40 bg-green-500/5 p-5">
-            <h3 className="text-sm font-semibold text-green-600 dark:text-green-400">
-              ✓ {t("prResultTitle")}
-            </h3>
-            <dl className="mt-3 divide-y divide-border">
-              {reportRows.map((row) => (
-                <div
-                  key={row.label}
-                  className="flex items-start justify-between gap-4 py-2.5"
-                >
-                  <dt className="text-sm text-text-muted shrink-0">
-                    {row.label}
-                  </dt>
-                  <dd className="text-sm font-medium text-text-primary text-right break-words">
-                    {row.value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        )}
-
         <details className="mt-5 border-t border-border pt-4">
           <summary className="cursor-pointer text-sm font-medium text-accent">
             {t("prOther")}
@@ -575,6 +527,47 @@ export default function DeviceInformation() {
         </details>
 
         <p className="mt-4 text-xs text-text-muted">💡 {t("prPrivacy")}</p>
+      </div>
+
+      <div className="mt-8 mb-6">
+        <button
+          onClick={handleCopy}
+          className="inline-flex items-center gap-2 rounded-full border border-border bg-bg-card px-4 py-2 text-sm font-medium text-text-primary transition-colors hover:border-accent hover:text-accent"
+        >
+          <span aria-hidden>{copied ? "✓" : "📋"}</span>
+          {copied ? t("diCopied") : t("diCopy")}
+        </button>
+      </div>
+
+      <div className="grid gap-6 sm:grid-cols-2">
+        {sections.map((section) => (
+          <div
+            key={section.title}
+            className="rounded-2xl border border-border bg-bg-card p-6"
+          >
+            <h2 className="text-lg font-semibold">{section.title}</h2>
+            <dl className="mt-4 divide-y divide-border">
+              {section.rows.map((row) => (
+                <div
+                  key={row.label}
+                  className="flex items-start justify-between gap-4 py-2.5"
+                >
+                  <dt className="text-sm text-text-muted shrink-0">
+                    {row.label}
+                  </dt>
+                  <dd className="text-sm font-medium text-text-primary text-right break-words">
+                    {row.value}
+                    {row.exact && (
+                      <span className="ml-2 inline-block rounded-full bg-green-500/15 px-2 py-0.5 text-[10px] font-medium text-green-600 align-middle dark:text-green-400">
+                        ✓ {t("prExactTag")}
+                      </span>
+                    )}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        ))}
       </div>
 
       <p className="mt-8 text-center text-sm text-text-muted max-w-xl mx-auto">
