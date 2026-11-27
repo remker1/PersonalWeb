@@ -327,6 +327,24 @@ export default function DeviceInformation() {
   );
   if (rep.disk) systemRows.push({ label: t("prDisk"), value: rep.disk, exact: true });
 
+  // Battery health from the same unified command (full-charge ÷ design capacity).
+  const batteryHealths = (parsedBatteries || [])
+    .map((b) => {
+      const f = Number(b.full);
+      const d = Number(b.design);
+      return f > 0 && d > 0 ? Math.round((f / d) * 100) : null;
+    })
+    .filter((h) => h != null);
+  if (batteryHealths.length) {
+    const stateKey = (h) =>
+      h >= 80 ? "btHealthGood" : h >= 60 ? "btHealthWorn" : "btHealthService";
+    systemRows.push({
+      label: t("diBatteryHealth"),
+      value: batteryHealths.map((h) => `${h}% · ${t(stateKey(h))}`).join("  /  "),
+      exact: true,
+    });
+  }
+
   const sections = [
     {
       title: t("diSystem"),
