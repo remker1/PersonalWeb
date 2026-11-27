@@ -233,9 +233,9 @@ const dict = {
     prIntro:
       "The cards below come from the browser, which rounds or hides many values. Run the one read-only command for your system, then paste the output (or drop the saved .txt) — the exact processor, memory, graphics, disk (real capacity browsers can't read) and battery health all fill in below from a single paste.",
     prStepsWindows:
-      "Press Win+R, type powershell, press Enter. Paste this command and press Enter, then select all of the output, copy it, and paste it below.",
+      "Press Win+R, type powershell, press Enter. Paste this command and press Enter — the result is copied to your clipboard automatically. Switch back here and press Ctrl+V.",
     prStepsMac:
-      "Open Terminal (Cmd+Space, type Terminal). Paste the command and press Return, then press Cmd+A, Cmd+C and paste the result below.",
+      "Open Terminal (Cmd+Space, type Terminal). Paste the command and press Return — the result is copied automatically. Switch back here and press Cmd+V.",
     prStepsLinux:
       "Open a terminal, paste the command and press Enter, then copy the output and paste it below.",
     prCopy: "Copy command",
@@ -520,9 +520,9 @@ const dict = {
     prIntro:
       "下面的卡片来自浏览器,很多值被四舍五入或隐藏了。运行适合你系统的那一条只读命令,再把输出(或保存的 .txt)粘贴进来——精确的处理器、内存、显卡、硬盘(浏览器读不到的真实容量)和电池健康度,一次粘贴就全部填入下方。",
     prStepsWindows:
-      "按 Win+R,输入 powershell 回车。粘贴此命令并回车,然后全选输出、复制,粘贴到下面。",
+      "按 Win+R,输入 powershell 回车。粘贴此命令并回车——结果会自动复制到剪贴板。回到本页按 Ctrl+V 粘贴即可,无需手动选中。",
     prStepsMac:
-      "打开「终端」(Cmd+空格 搜 Terminal)。粘贴命令后回车,再按 Cmd+A、Cmd+C,把结果粘贴到下面。",
+      "打开「终端」(Cmd+空格 搜 Terminal)。粘贴命令后回车——结果会自动复制。回到本页按 Cmd+V 粘贴即可。",
     prStepsLinux: "打开终端,粘贴命令后回车,复制输出再粘贴到下面。",
     prCopy: "复制命令",
     prCopied: "已复制",
@@ -806,9 +806,9 @@ const dict = {
     prIntro:
       "Les cartes ci-dessous viennent du navigateur, qui arrondit ou masque beaucoup de valeurs. Exécutez l'unique commande en lecture seule pour votre système, puis collez la sortie (ou déposez le .txt enregistré) — le processeur, la mémoire, la carte graphique, le disque exacts (capacité réelle que les navigateurs ne lisent pas) et la santé de la batterie se remplissent ci-dessous en un seul collage.",
     prStepsWindows:
-      "Appuyez sur Win+R, tapez powershell, Entrée. Collez cette commande et Entrée, puis sélectionnez toute la sortie, copiez-la et collez-la ci-dessous.",
+      "Appuyez sur Win+R, tapez powershell, Entrée. Collez cette commande et Entrée — le résultat est copié automatiquement dans le presse-papiers. Revenez ici et appuyez sur Ctrl+V.",
     prStepsMac:
-      "Ouvrez Terminal (Cmd+Espace, tapez Terminal). Collez la commande et Entrée, puis Cmd+A, Cmd+C et collez le résultat ci-dessous.",
+      "Ouvrez Terminal (Cmd+Espace, tapez Terminal). Collez la commande et Entrée — le résultat est copié automatiquement. Revenez ici et appuyez sur Cmd+V.",
     prStepsLinux:
       "Ouvrez un terminal, collez la commande et Entrée, puis copiez la sortie et collez-la ci-dessous.",
     prCopy: "Copier la commande",
