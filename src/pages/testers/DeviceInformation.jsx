@@ -421,7 +421,19 @@ export default function DeviceInformation() {
   ];
 
   // ── system-command report helpers ──
-  const primaryOs = /Windows/i.test(base.os)
+  // Phones have no accessible terminal, so the paste-a-command path is desktop-only.
+  const ua = navigator.userAgent || "";
+  const isIos =
+    !/Android/i.test(ua) &&
+    (/iPhone|iPad|iPod/i.test(ua) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
+  const isMobile =
+    isIos ||
+    /Android|Mobile/i.test(ua) ||
+    !!(navigator.userAgentData && navigator.userAgentData.mobile);
+  const primaryOs = isMobile
+    ? null
+    : /Windows/i.test(base.os)
     ? "Windows"
     : /mac|iOS/i.test(base.os)
     ? "macOS"
@@ -484,7 +496,18 @@ export default function DeviceInformation() {
         <p className="mt-3 text-text-secondary max-w-2xl">{t("diIntro")}</p>
       </div>
 
+      {/* ── on a phone: no terminal, so explain instead of showing the command ── */}
+      {isMobile && (
+        <div className="rounded-2xl border border-border bg-bg-card p-6">
+          <p className="text-sm text-text-secondary">📱 {t("diMobileNote")}</p>
+          {isIos && (
+            <p className="mt-3 text-sm text-text-muted">🍎 {t("diMobileIos")}</p>
+          )}
+        </div>
+      )}
+
       {/* ── exact specs from a system command the user runs (fills the cards below) ── */}
+      {!isMobile && (
       <div className="rounded-2xl border border-border bg-bg-card p-6">
         <h2 className="text-lg font-semibold">{t("prTitle")}</h2>
         <p className="mt-2 text-sm text-text-secondary max-w-2xl">
@@ -591,13 +614,16 @@ export default function DeviceInformation() {
 
         <p className="mt-4 text-xs text-text-muted">💡 {t("prPrivacy")}</p>
       </div>
+      )}
 
-      <p className="mt-8 mb-4 text-sm text-text-muted">
-        <span className="font-bold text-green-600 dark:text-green-400">✓</span>{" "}
-        {t("diExactLegend")}
-      </p>
+      {!isMobile && (
+        <p className="mt-8 mb-4 text-sm text-text-muted">
+          <span className="font-bold text-green-600 dark:text-green-400">✓</span>{" "}
+          {t("diExactLegend")}
+        </p>
+      )}
 
-      <div className="grid gap-6 sm:grid-cols-2">
+      <div className={`grid gap-6 sm:grid-cols-2 ${isMobile ? "mt-8" : ""}`}>
         {sections.map((section) => (
           <div
             key={section.title}

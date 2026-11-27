@@ -231,6 +231,10 @@ const dict = {
     diDisabled: "Disabled",
     diUnavailable: "Not exposed by this browser",
     diExactLegend: "A green ✓ marks a value read exactly from your system; the rest come from the browser.",
+    diMobileNote:
+      "You're on a phone, so everything below comes straight from the browser — phones have no terminal to run an exact-specs command. Android reports quite a lot (model, cores, GPU, screen); iPhone reports much less.",
+    diMobileIos:
+      "On iPhone, Safari deliberately hides the exact model and memory, so some rows stay blank. That's Apple's privacy limit, not a bug.",
     prTitle: "Read exact specs from your system",
     prIntro:
       "The cards below come from the browser, which rounds or hides many values. Run the one read-only command for your system, then paste the output (or drop the saved .txt) — the exact processor, memory, graphics, disk (real capacity browsers can't read) and battery health all fill in below from a single paste.",
@@ -520,6 +524,10 @@ const dict = {
     diDisabled: "已禁用",
     diUnavailable: "当前浏览器未提供",
     diExactLegend: "带绿色 ✓ 的数值来自你系统命令的精确读取,其余来自浏览器。",
+    diMobileNote:
+      "你正在用手机访问,下面的信息全部直接来自浏览器——手机没有终端,无法运行精确读取命令。安卓能读到不少(型号、核心、GPU、屏幕);iPhone 读到的要少得多。",
+    diMobileIos:
+      "在 iPhone 上,Safari 会刻意隐藏具体型号和内存,所以有些行会留空。这是苹果的隐私限制,不是故障。",
     prTitle: "从系统命令精确读取",
     prIntro:
       "下面的卡片来自浏览器,很多值被四舍五入或隐藏了。运行适合你系统的那一条只读命令,再把输出(或保存的 .txt)粘贴进来——精确的处理器、内存、显卡、硬盘(浏览器读不到的真实容量)和电池健康度,一次粘贴就全部填入下方。",
@@ -808,6 +816,10 @@ const dict = {
     diDisabled: "Désactivés",
     diUnavailable: "Non fourni par ce navigateur",
     diExactLegend: "Un ✓ vert indique une valeur lue exactement depuis votre système ; les autres viennent du navigateur.",
+    diMobileNote:
+      "Vous êtes sur un téléphone : tout ce qui suit vient directement du navigateur — un téléphone n'a pas de terminal pour exécuter une commande de specs exactes. Android en révèle pas mal (modèle, cœurs, GPU, écran) ; l'iPhone, bien moins.",
+    diMobileIos:
+      "Sur iPhone, Safari masque volontairement le modèle exact et la mémoire, donc certaines lignes restent vides. C'est une limite de confidentialité d'Apple, pas un bug.",
     prTitle: "Lire les specs exactes depuis votre système",
     prIntro:
       "Les cartes ci-dessous viennent du navigateur, qui arrondit ou masque beaucoup de valeurs. Exécutez l'unique commande en lecture seule pour votre système, puis collez la sortie (ou déposez le .txt enregistré) — le processeur, la mémoire, la carte graphique, le disque exacts (capacité réelle que les navigateurs ne lisent pas) et la santé de la batterie se remplissent ci-dessous en un seul collage.",
