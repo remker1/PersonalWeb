@@ -136,6 +136,7 @@ const dict = {
     kbChatter: "Chatter suspects (re-trigger <35 ms)",
     kbNone: "none",
     battery: "Battery Tester",
+    btSection: "Battery",
     batteryDesc: "View live charge status and calculate battery health from your system's capacity values.",
     btIntro: "See the battery information your browser exposes and calculate capacity-based health accurately.",
     btLevel: "Charge level",
@@ -229,6 +230,7 @@ const dict = {
     diEnabled: "Enabled",
     diDisabled: "Disabled",
     diUnavailable: "Not exposed by this browser",
+    diExactLegend: "A green ✓ marks a value read exactly from your system; the rest come from the browser.",
     prTitle: "Read exact specs from your system",
     prIntro:
       "The cards below come from the browser, which rounds or hides many values. Run the one read-only command for your system, then paste the output (or drop the saved .txt) — the exact processor, memory, graphics, disk (real capacity browsers can't read) and battery health all fill in below from a single paste.",
@@ -423,6 +425,7 @@ const dict = {
     kbChatter: "连击可疑键（<35ms 重复触发）",
     kbNone: "无",
     battery: "电池测试",
+    btSection: "电池",
     batteryDesc: "查看实时充电状态，并根据系统容量数据计算电池健康度。",
     btIntro: "查看浏览器能够读取的电池信息，并准确计算基于容量的健康度。",
     btLevel: "当前电量",
@@ -516,6 +519,7 @@ const dict = {
     diEnabled: "已启用",
     diDisabled: "已禁用",
     diUnavailable: "当前浏览器未提供",
+    diExactLegend: "带绿色 ✓ 的数值来自你系统命令的精确读取,其余来自浏览器。",
     prTitle: "从系统命令精确读取",
     prIntro:
       "下面的卡片来自浏览器,很多值被四舍五入或隐藏了。运行适合你系统的那一条只读命令,再把输出(或保存的 .txt)粘贴进来——精确的处理器、内存、显卡、硬盘(浏览器读不到的真实容量)和电池健康度,一次粘贴就全部填入下方。",
@@ -709,6 +713,7 @@ const dict = {
     kbChatter: "Touches suspectes (re-déclenchement <35 ms)",
     kbNone: "aucune",
     battery: "Test de la batterie",
+    btSection: "Batterie",
     batteryDesc: "Affichez l'état de charge en direct et calculez la santé à partir des capacités système.",
     btIntro: "Consultez les données exposées par le navigateur et calculez précisément la santé basée sur la capacité.",
     btLevel: "Niveau de charge",
@@ -802,6 +807,7 @@ const dict = {
     diEnabled: "Activés",
     diDisabled: "Désactivés",
     diUnavailable: "Non fourni par ce navigateur",
+    diExactLegend: "Un ✓ vert indique une valeur lue exactement depuis votre système ; les autres viennent du navigateur.",
     prTitle: "Lire les specs exactes depuis votre système",
     prIntro:
       "Les cartes ci-dessous viennent du navigateur, qui arrondit ou masque beaucoup de valeurs. Exécutez l'unique commande en lecture seule pour votre système, puis collez la sortie (ou déposez le .txt enregistré) — le processeur, la mémoire, la carte graphique, le disque exacts (capacité réelle que les navigateurs ne lisent pas) et la santé de la batterie se remplissent ci-dessous en un seul collage.",

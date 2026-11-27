@@ -592,15 +592,10 @@ export default function DeviceInformation() {
         <p className="mt-4 text-xs text-text-muted">💡 {t("prPrivacy")}</p>
       </div>
 
-      <div className="mt-8 mb-6">
-        <button
-          onClick={handleCopy}
-          className="inline-flex items-center gap-2 rounded-full border border-border bg-bg-card px-4 py-2 text-sm font-medium text-text-primary transition-colors hover:border-accent hover:text-accent"
-        >
-          <span aria-hidden>{copied ? "✓" : "📋"}</span>
-          {copied ? t("diCopied") : t("diCopy")}
-        </button>
-      </div>
+      <p className="mt-8 mb-4 text-sm text-text-muted">
+        <span className="font-bold text-green-600 dark:text-green-400">✓</span>{" "}
+        {t("diExactLegend")}
+      </p>
 
       <div className="grid gap-6 sm:grid-cols-2">
         {sections.map((section) => (
@@ -621,8 +616,12 @@ export default function DeviceInformation() {
                   <dd className="text-sm font-medium text-text-primary text-right break-words">
                     {row.value}
                     {row.exact && (
-                      <span className="ml-2 inline-block rounded-full bg-green-500/15 px-2 py-0.5 text-[10px] font-medium text-green-600 align-middle dark:text-green-400">
-                        ✓ {t("prExactTag")}
+                      <span
+                        className="ml-1.5 font-bold text-green-600 align-middle dark:text-green-400"
+                        title={t("diExactLegend")}
+                        aria-label={t("prExactTag")}
+                      >
+                        ✓
                       </span>
                     )}
                   </dd>
@@ -636,6 +635,16 @@ export default function DeviceInformation() {
       {/* ── battery: live status + capacity-based health ── */}
       <div className="mt-10 border-t border-border pt-8">
         <BatteryTester embedded importedBatteries={parsedBatteries} />
+      </div>
+
+      <div className="mt-10 flex justify-center">
+        <button
+          onClick={handleCopy}
+          className="inline-flex items-center gap-2 rounded-full border border-border bg-bg-card px-4 py-2 text-sm font-medium text-text-primary transition-colors hover:border-accent hover:text-accent"
+        >
+          <span aria-hidden>{copied ? "✓" : "📋"}</span>
+          {copied ? t("diCopied") : t("diCopy")}
+        </button>
       </div>
 
       <p className="mt-8 text-center text-sm text-text-muted max-w-xl mx-auto">

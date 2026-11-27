@@ -291,11 +291,13 @@ export default function BatteryTester({ embedded = false, importedBatteries = nu
   return (
     <div>
       {embedded ? (
-        <h2 className="text-lg font-semibold mb-2">🔋 {t("battery")}</h2>
+        <h2 className="text-lg font-semibold mb-5">🔋 {t("btSection")}</h2>
       ) : (
-        <h1 className="text-2xl font-bold mb-2">🔋 {t("battery")}</h1>
+        <>
+          <h1 className="text-2xl font-bold mb-2">🔋 {t("battery")}</h1>
+          <p className="text-sm text-text-muted mb-6">{t("btIntro")}</p>
+        </>
       )}
-      <p className="text-sm text-text-muted mb-6">{t("btIntro")}</p>
 
       {supported === false && (
         <div className="rounded-2xl border border-amber-400/50 bg-amber-400/10 p-5 mb-6">
@@ -328,10 +330,10 @@ export default function BatteryTester({ embedded = false, importedBatteries = nu
         </div>
       )}
 
-      <div className="rounded-2xl border border-border bg-bg-card p-5">
+      <div className={embedded ? "" : "rounded-2xl border border-border bg-bg-card p-5"}>
         <div className="flex flex-wrap items-center gap-4">
           <div className="flex-1 min-w-64">
-            <h2 className="text-lg font-semibold">{t("btHealthTitle")}</h2>
+            <h2 className={embedded ? "text-base font-semibold" : "text-lg font-semibold"}>{t("btHealthTitle")}</h2>
             <p className="text-sm text-text-muted mt-1">{t("btHealthDesc")}</p>
           </div>
           {batteries.length < MAX_BATTERIES && (
