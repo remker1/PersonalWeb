@@ -107,8 +107,29 @@ function parsePowercfg(text) {
   return out.length ? out : null;
 }
 
-function parseSystemOutput(text) {
-  return parseIoreg(text) || parseUevent(text) || parsePowercfg(text);
+// Windows: labelled mWh lines from the root\wmi battery classes (console output,
+// so it can ride along in the single PowerShell command on the Device page).
+function parseWinLabels(text) {
+  const n = (re) => {
+    const m = text.match(re);
+    return m ? Number(m[1]) : null;
+  };
+  const design = n(/^BatteryDesign:\s*(\d+)/im);
+  const full = n(/^BatteryFull:\s*(\d+)/im);
+  const cycles = n(/^BatteryCycles:\s*(\d+)/im);
+  if (!(design > 0) || !(full > 0)) return null;
+  return [
+    { full: String(full), design: String(design), cycles: cycles > 0 ? String(cycles) : "" },
+  ];
+}
+
+export function parseBatteryOutput(text) {
+  return (
+    parseIoreg(text) ||
+    parseUevent(text) ||
+    parsePowercfg(text) ||
+    parseWinLabels(text)
+  );
 }
 
 function healthOf({ full, design }) {
@@ -131,7 +152,7 @@ function Metric({ label, value }) {
   );
 }
 
-export default function BatteryTester({ embedded = false }) {
+export default function BatteryTester({ embedded = false, importedBatteries = null }) {
   const t = useT();
   useDocTitle(embedded ? null : t("battery"));
 
@@ -155,6 +176,14 @@ export default function BatteryTester({ embedded = false }) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(batteries));
   }, [batteries]);
 
+  // Battery values parsed from the unified Device-page command (one paste fills
+  // both the spec cards and these). Stable reference, so manual edits aren't lost.
+  useEffect(() => {
+    if (importedBatteries && importedBatteries.length) {
+      setBatteries(importedBatteries.slice(0, MAX_BATTERIES));
+    }
+  }, [importedBatteries]);
+
   const setField = (index, field, value) => {
     setBatteries((prev) => prev.map((b, i) => (i === index ? { ...b, [field]: value } : b)));
   };
@@ -173,7 +202,7 @@ export default function BatteryTester({ embedded = false }) {
       setAutoStatus(null);
       return;
     }
-    const parsed = parseSystemOutput(text);
+    const parsed = parseBatteryOutput(text);
     if (parsed) {
       setBatteries(parsed.slice(0, MAX_BATTERIES));
       setAutoStatus({ ok: true, n: Math.min(parsed.length, MAX_BATTERIES) });
@@ -315,7 +344,7 @@ export default function BatteryTester({ embedded = false }) {
           )}
         </div>
 
-        {primaryCmd && (
+        {!embedded && primaryCmd && (
           <div className="mt-5 rounded-xl border border-accent/40 bg-accent/5 p-4">
             <p className="text-sm">
               <span className="mr-1.5" aria-hidden>{primaryCmd.icon}</span>
@@ -344,55 +373,57 @@ export default function BatteryTester({ embedded = false }) {
           </div>
         )}
 
-        <div
-          className="mt-5 rounded-xl border-2 border-dashed border-border p-4 transition-colors focus-within:border-accent/60"
-          onDragOver={(e) => e.preventDefault()}
-          onDrop={(e) => {
-            e.preventDefault();
-            const file = e.dataTransfer.files?.[0];
-            if (file) importFile(file);
-            else importText(e.dataTransfer.getData("text"));
-          }}
-        >
-          <div className="flex flex-wrap items-center gap-3">
-            <p className="text-sm font-medium mr-auto">⚡ {t("btAutoTitle")}</p>
-            {os === "Windows" && (
-              <button
-                type="button"
-                onClick={openBatteryReport}
-                className="px-3 py-1.5 rounded-full text-sm border border-border text-text-secondary hover:bg-bg-secondary transition-colors cursor-pointer"
-              >
-                {t("btAutoFile")}
-              </button>
-            )}
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".html,.htm,.txt"
-              className="hidden"
-              onChange={(e) => {
-                importFile(e.target.files?.[0]);
-                e.target.value = "";
-              }}
+        {!embedded && (
+          <div
+            className="mt-5 rounded-xl border-2 border-dashed border-border p-4 transition-colors focus-within:border-accent/60"
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => {
+              e.preventDefault();
+              const file = e.dataTransfer.files?.[0];
+              if (file) importFile(file);
+              else importText(e.dataTransfer.getData("text"));
+            }}
+          >
+            <div className="flex flex-wrap items-center gap-3">
+              <p className="text-sm font-medium mr-auto">⚡ {t("btAutoTitle")}</p>
+              {os === "Windows" && (
+                <button
+                  type="button"
+                  onClick={openBatteryReport}
+                  className="px-3 py-1.5 rounded-full text-sm border border-border text-text-secondary hover:bg-bg-secondary transition-colors cursor-pointer"
+                >
+                  {t("btAutoFile")}
+                </button>
+              )}
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".html,.htm,.txt"
+                className="hidden"
+                onChange={(e) => {
+                  importFile(e.target.files?.[0]);
+                  e.target.value = "";
+                }}
+              />
+            </div>
+            <p className="text-xs text-text-muted mt-1">{t("btAutoHint")}</p>
+            <textarea
+              value={rawInput}
+              onChange={(e) => importText(e.target.value)}
+              rows={3}
+              spellCheck={false}
+              placeholder={t("btAutoPlaceholder")}
+              className="mt-3 w-full rounded-lg border border-border bg-bg-primary px-3 py-2 font-mono text-xs text-text-primary outline-none focus:border-accent resize-y"
             />
+            {autoStatus && (
+              <p className={`text-sm mt-2 ${autoStatus.ok ? "text-green-500" : "text-amber-500"}`}>
+                {autoStatus.ok
+                  ? `✓ ${t("btAutoOk").replace("{n}", autoStatus.n)}`
+                  : t("btAutoFail")}
+              </p>
+            )}
           </div>
-          <p className="text-xs text-text-muted mt-1">{t("btAutoHint")}</p>
-          <textarea
-            value={rawInput}
-            onChange={(e) => importText(e.target.value)}
-            rows={3}
-            spellCheck={false}
-            placeholder={t("btAutoPlaceholder")}
-            className="mt-3 w-full rounded-lg border border-border bg-bg-primary px-3 py-2 font-mono text-xs text-text-primary outline-none focus:border-accent resize-y"
-          />
-          {autoStatus && (
-            <p className={`text-sm mt-2 ${autoStatus.ok ? "text-green-500" : "text-amber-500"}`}>
-              {autoStatus.ok
-                ? `✓ ${t("btAutoOk").replace("{n}", autoStatus.n)}`
-                : t("btAutoFail")}
-            </p>
-          )}
-        </div>
+        )}
 
         <div className="grid gap-4 md:grid-cols-2 mt-5">
           {batteries.map((b, i) => {
@@ -475,26 +506,28 @@ export default function BatteryTester({ embedded = false }) {
 
         <p className="text-sm text-text-muted mt-4">{t("btFormula")}</p>
 
-        <details className="mt-4 border-t border-border pt-4">
-          <summary className="cursor-pointer text-sm font-medium text-accent">{t("btFindValues")}</summary>
-          <div className="mt-3 grid gap-4 text-sm text-text-muted lg:grid-cols-2">
-            {(primaryCmd ? otherCmds : OS_COMMANDS).map(({ os: name, icon, stepsKey, cmd }) => (
-              <div key={name}>
-                <p>
-                  <span className="mr-1" aria-hidden>{icon}</span>
-                  <strong className="text-text-secondary">{name}:</strong> {t(stepsKey)}
-                </p>
-                <button
-                  onClick={() => copyCmd(cmd)}
-                  className="mt-2 w-full text-left font-mono text-xs px-3 py-2 rounded-lg border border-border bg-bg-secondary hover:border-accent/60 transition-colors break-all"
-                  title={t("btCopy")}
-                >
-                  {copied === cmd ? `✓ ${t("btCopied")}` : `$ ${cmd}`}
-                </button>
-              </div>
-            ))}
-          </div>
-        </details>
+        {!embedded && (
+          <details className="mt-4 border-t border-border pt-4">
+            <summary className="cursor-pointer text-sm font-medium text-accent">{t("btFindValues")}</summary>
+            <div className="mt-3 grid gap-4 text-sm text-text-muted lg:grid-cols-2">
+              {(primaryCmd ? otherCmds : OS_COMMANDS).map(({ os: name, icon, stepsKey, cmd }) => (
+                <div key={name}>
+                  <p>
+                    <span className="mr-1" aria-hidden>{icon}</span>
+                    <strong className="text-text-secondary">{name}:</strong> {t(stepsKey)}
+                  </p>
+                  <button
+                    onClick={() => copyCmd(cmd)}
+                    className="mt-2 w-full text-left font-mono text-xs px-3 py-2 rounded-lg border border-border bg-bg-secondary hover:border-accent/60 transition-colors break-all"
+                    title={t("btCopy")}
+                  >
+                    {copied === cmd ? `✓ ${t("btCopied")}` : `$ ${cmd}`}
+                  </button>
+                </div>
+              ))}
+            </div>
+          </details>
+        )}
       </div>
 
       <p className="text-xs text-text-muted mt-6">💡 {t("btDisclaimer")}</p>

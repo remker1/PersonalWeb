@@ -230,7 +230,7 @@ const dict = {
     diUnavailable: "Not exposed by this browser",
     prTitle: "Read exact specs from your system",
     prIntro:
-      "The cards below come from the browser, which rounds or hides many values. Run the read-only command for your system, then paste the output (or drop the saved .txt) — the exact processor, memory, graphics and disk, including real disk capacity that browsers can't read, replace the values in the cards below.",
+      "The cards below come from the browser, which rounds or hides many values. Run the one read-only command for your system, then paste the output (or drop the saved .txt) — the exact processor, memory, graphics, disk (real capacity browsers can't read) and battery health all fill in below from a single paste.",
     prStepsWindows:
       "Press Win+R, type powershell, press Enter. Paste this command and press Enter, then select all of the output, copy it, and paste it below.",
     prStepsMac:
@@ -516,7 +516,7 @@ const dict = {
     diUnavailable: "当前浏览器未提供",
     prTitle: "从系统命令精确读取",
     prIntro:
-      "下面的卡片来自浏览器,很多值被四舍五入或隐藏了。运行适合你系统的只读命令,再把输出(或保存的 .txt)粘贴进来,精确的处理器、内存、显卡和硬盘——包括浏览器读不到的真实硬盘容量——就会直接替换下方卡片里的对应数值。",
+      "下面的卡片来自浏览器,很多值被四舍五入或隐藏了。运行适合你系统的那一条只读命令,再把输出(或保存的 .txt)粘贴进来——精确的处理器、内存、显卡、硬盘(浏览器读不到的真实容量)和电池健康度,一次粘贴就全部填入下方。",
     prStepsWindows:
       "按 Win+R,输入 powershell 回车。粘贴此命令并回车,然后全选输出、复制,粘贴到下面。",
     prStepsMac:
@@ -801,7 +801,7 @@ const dict = {
     diUnavailable: "Non fourni par ce navigateur",
     prTitle: "Lire les specs exactes depuis votre système",
     prIntro:
-      "Les cartes ci-dessous viennent du navigateur, qui arrondit ou masque beaucoup de valeurs. Exécutez la commande en lecture seule correspondant à votre système, puis collez la sortie (ou déposez le .txt enregistré) — le processeur, la mémoire, la carte graphique et le disque exacts, y compris la capacité réelle du disque que les navigateurs ne peuvent pas lire, remplacent les valeurs des cartes ci-dessous.",
+      "Les cartes ci-dessous viennent du navigateur, qui arrondit ou masque beaucoup de valeurs. Exécutez l'unique commande en lecture seule pour votre système, puis collez la sortie (ou déposez le .txt enregistré) — le processeur, la mémoire, la carte graphique, le disque exacts (capacité réelle que les navigateurs ne lisent pas) et la santé de la batterie se remplissent ci-dessous en un seul collage.",
     prStepsWindows:
       "Appuyez sur Win+R, tapez powershell, Entrée. Collez cette commande et Entrée, puis sélectionnez toute la sortie, copiez-la et collez-la ci-dessous.",
     prStepsMac:

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useDocTitle, useT } from "./testersUtils";
-import BatteryTester from "./BatteryTester";
+import BatteryTester, { parseBatteryOutput } from "./BatteryTester";
 
 /* ── collectors: everything reads locally, nothing is uploaded ── */
 
@@ -55,19 +55,19 @@ const REPORT_COMMANDS = [
     os: "Windows",
     icon: "🪟",
     stepsKey: "prStepsWindows",
-    cmd: `$c=Get-CimInstance Win32_ComputerSystem;$o=Get-CimInstance Win32_OperatingSystem;$p=Get-CimInstance Win32_Processor;$g=Get-CimInstance Win32_VideoController;$d=Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3';'ComputerName: '+$c.Name;'Model: '+(($c.Manufacturer+' '+$c.Model).Trim());'OS: '+$o.Caption+' (build '+$o.BuildNumber+')';'Memory: '+$c.TotalPhysicalMemory;'CPU: '+($p.Name -join ', ');'Cores: '+(($p.NumberOfCores|Measure-Object -Sum).Sum);'Threads: '+(($p.NumberOfLogicalProcessors|Measure-Object -Sum).Sum);'GPU: '+($g.Name -join ', ');($g|Where-Object{$_.CurrentHorizontalResolution}|Select-Object -First 1|ForEach-Object{'Resolution: '+$_.CurrentHorizontalResolution+' x '+$_.CurrentVerticalResolution});$d|%{'Disk: '+$_.DeviceID+' '+$_.Size+' '+$_.FreeSpace}`,
+    cmd: `$c=Get-CimInstance Win32_ComputerSystem;$o=Get-CimInstance Win32_OperatingSystem;$p=Get-CimInstance Win32_Processor;$g=Get-CimInstance Win32_VideoController;$d=Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3';'ComputerName: '+$c.Name;'Model: '+(($c.Manufacturer+' '+$c.Model).Trim());'OS: '+$o.Caption+' (build '+$o.BuildNumber+')';'Memory: '+$c.TotalPhysicalMemory;'CPU: '+($p.Name -join ', ');'Cores: '+(($p.NumberOfCores|Measure-Object -Sum).Sum);'Threads: '+(($p.NumberOfLogicalProcessors|Measure-Object -Sum).Sum);'GPU: '+($g.Name -join ', ');($g|Where-Object{$_.CurrentHorizontalResolution}|Select-Object -First 1|ForEach-Object{'Resolution: '+$_.CurrentHorizontalResolution+' x '+$_.CurrentVerticalResolution});$d|%{'Disk: '+$_.DeviceID+' '+$_.Size+' '+$_.FreeSpace};$bs=Get-CimInstance -Namespace root/wmi -ClassName BatteryStaticData -ErrorAction SilentlyContinue|Select-Object -First 1;$bf=Get-CimInstance -Namespace root/wmi -ClassName BatteryFullChargedCapacity -ErrorAction SilentlyContinue|Select-Object -First 1;$bc=Get-CimInstance -Namespace root/wmi -ClassName BatteryCycleCount -ErrorAction SilentlyContinue|Select-Object -First 1;if($bs){'BatteryDesign: '+$bs.DesignedCapacity};if($bf){'BatteryFull: '+$bf.FullChargedCapacity};if($bc){'BatteryCycles: '+$bc.CycleCount}`,
   },
   {
     os: "macOS",
     icon: "🍎",
     stepsKey: "prStepsMac",
-    cmd: "system_profiler SPHardwareDataType SPDisplaysDataType SPStorageDataType SPSoftwareDataType",
+    cmd: "system_profiler SPHardwareDataType SPDisplaysDataType SPStorageDataType SPSoftwareDataType; ioreg -rn AppleSmartBattery | grep -iE 'capacity|cycle'",
   },
   {
     os: "Linux",
     icon: "🐧",
     stepsKey: "prStepsLinux",
-    cmd: `echo "Host: $(hostname)"; ( . /etc/os-release 2>/dev/null; echo "OS: $PRETTY_NAME (kernel $(uname -r))" ); lscpu | grep -E "^Model name|^CPU\\(s\\):|^Core\\(s\\) per socket|^Socket\\(s\\):"; echo "Mem: $(free -m | awk '/Mem:/{print $2}') MB"; echo "GPU: $(lspci | grep -iE 'vga|3d' | sed 's/.*: //' | paste -sd ', ' -)"; df -B1 --total | awk '/total/{print "Disk: "$2" "$4}'`,
+    cmd: `echo "Host: $(hostname)"; ( . /etc/os-release 2>/dev/null; echo "OS: $PRETTY_NAME (kernel $(uname -r))" ); lscpu | grep -E "^Model name|^CPU\\(s\\):|^Core\\(s\\) per socket|^Socket\\(s\\):"; echo "Mem: $(free -m | awk '/Mem:/{print $2}') MB"; echo "GPU: $(lspci | grep -iE 'vga|3d' | sed 's/.*: //' | paste -sd ', ' -)"; df -B1 --total | awk '/total/{print "Disk: "$2" "$4}'; grep -iE 'full|cycle' /sys/class/power_supply/BAT*/uevent 2>/dev/null`,
   },
 ];
 
@@ -199,6 +199,7 @@ export default function DeviceInformation() {
   const [copiedCmd, setCopiedCmd] = useState(null);
   const [reportText, setReportText] = useState("");
   const [report, setReport] = useState(null);
+  const [parsedBatteries, setParsedBatteries] = useState(null);
   const [reportStatus, setReportStatus] = useState(null); // "ok" | "fail" | null
 
   // Synchronous, always-available readings.
@@ -426,17 +427,15 @@ export default function DeviceInformation() {
     setReportText(text);
     if (!text.trim()) {
       setReport(null);
+      setParsedBatteries(null);
       setReportStatus(null);
       return;
     }
     const parsed = parseSystemReport(text);
-    if (parsed) {
-      setReport(parsed);
-      setReportStatus("ok");
-    } else {
-      setReport(null);
-      setReportStatus("fail");
-    }
+    const batteries = parseBatteryOutput(text);
+    setReport(parsed);
+    setParsedBatteries(batteries);
+    setReportStatus(parsed || batteries ? "ok" : "fail");
   };
 
   const importReportFile = async (file) => {
@@ -618,7 +617,7 @@ export default function DeviceInformation() {
 
       {/* ── battery: live status + capacity-based health ── */}
       <div className="mt-10 border-t border-border pt-8">
-        <BatteryTester embedded />
+        <BatteryTester embedded importedBatteries={parsedBatteries} />
       </div>
 
       <p className="mt-8 text-center text-sm text-text-muted max-w-xl mx-auto">
