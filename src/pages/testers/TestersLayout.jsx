@@ -4,13 +4,13 @@ import { useTheme } from "../../contexts/ThemeContext";
 import { tPath, useT } from "./testersUtils";
 
 const NAV_ITEMS = [
+  { path: "/device", key: "device", icon: "💻" },
   { path: "/keyboard", key: "keyboard", icon: "⌨️" },
   { path: "/trackpad", key: "mouse", icon: "🖐️" },
   { path: "/webcam", key: "webcam", icon: "📷" },
   { path: "/audio", key: "audio", icon: "🔊" },
   { path: "/screen", key: "screen", icon: "🖥️" },
   { path: "/touch", key: "touch", icon: "👆" },
-  { path: "/device", key: "device", icon: "💻" },
   { path: "/network", key: "network", icon: "🌐" },
   { path: "/contact", key: "contactDeveloper", icon: "✉️" },
 ];

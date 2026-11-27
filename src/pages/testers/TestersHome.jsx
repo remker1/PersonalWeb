@@ -2,13 +2,13 @@ import { Link } from "react-router-dom";
 import { tPath, useT, useDocTitle } from "./testersUtils";
 
 const CARDS = [
+  { path: "/device", titleKey: "device", descKey: "deviceDesc", icon: "💻" },
   { path: "/keyboard", titleKey: "keyboard", descKey: "keyboardDesc", icon: "⌨️" },
   { path: "/trackpad", titleKey: "mouse", descKey: "mouseDesc", icon: "🖐️" },
   { path: "/webcam", titleKey: "webcam", descKey: "webcamDesc", icon: "📷" },
   { path: "/audio", titleKey: "audio", descKey: "audioDesc", icon: "🔊" },
   { path: "/screen", titleKey: "screen", descKey: "screenDesc", icon: "🖥️" },
   { path: "/touch", titleKey: "touch", descKey: "touchDesc", icon: "👆" },
-  { path: "/device", titleKey: "device", descKey: "deviceDesc", icon: "💻" },
   { path: "/network", titleKey: "network", descKey: "networkDesc", icon: "🌐" },
   { path: "/contact", titleKey: "contactDeveloper", descKey: "contactDeveloperDesc", icon: "✉️" },
 ];
