@@ -54,19 +54,19 @@ const REPORT_COMMANDS = [
     os: "Windows",
     icon: "🪟",
     stepsKey: "prStepsWindows",
-    cmd: `$c=Get-CimInstance Win32_ComputerSystem;$p=Get-CimInstance Win32_Processor;$g=Get-CimInstance Win32_VideoController;$d=Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3';'ComputerName: '+$c.Name;'Model: '+$c.Model;'Memory: '+$c.TotalPhysicalMemory;'CPU: '+($p.Name -join ', ');'Threads: '+(($p.NumberOfLogicalProcessors|Measure-Object -Sum).Sum);'GPU: '+($g.Name -join ', ');$d|%{'Disk: '+$_.DeviceID+' '+$_.Size+' '+$_.FreeSpace}`,
+    cmd: `$c=Get-CimInstance Win32_ComputerSystem;$o=Get-CimInstance Win32_OperatingSystem;$p=Get-CimInstance Win32_Processor;$g=Get-CimInstance Win32_VideoController;$d=Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3';'ComputerName: '+$c.Name;'Model: '+(($c.Manufacturer+' '+$c.Model).Trim());'OS: '+$o.Caption+' (build '+$o.BuildNumber+')';'Memory: '+$c.TotalPhysicalMemory;'CPU: '+($p.Name -join ', ');'Cores: '+(($p.NumberOfCores|Measure-Object -Sum).Sum);'Threads: '+(($p.NumberOfLogicalProcessors|Measure-Object -Sum).Sum);'GPU: '+($g.Name -join ', ');($g|Where-Object{$_.CurrentHorizontalResolution}|Select-Object -First 1|ForEach-Object{'Resolution: '+$_.CurrentHorizontalResolution+' x '+$_.CurrentVerticalResolution});$d|%{'Disk: '+$_.DeviceID+' '+$_.Size+' '+$_.FreeSpace}`,
   },
   {
     os: "macOS",
     icon: "🍎",
     stepsKey: "prStepsMac",
-    cmd: "system_profiler SPHardwareDataType SPDisplaysDataType SPStorageDataType",
+    cmd: "system_profiler SPHardwareDataType SPDisplaysDataType SPStorageDataType SPSoftwareDataType",
   },
   {
     os: "Linux",
     icon: "🐧",
     stepsKey: "prStepsLinux",
-    cmd: `echo "Host: $(hostname)"; lscpu | grep -E "^Model name|^CPU\\(s\\):"; echo "Mem: $(free -m | awk '/Mem:/{print $2}') MB"; echo "GPU: $(lspci | grep -iE 'vga|3d' | sed 's/.*: //' | paste -sd ', ' -)"; df -B1 --total | awk '/total/{print "Disk: "$2" "$4}'`,
+    cmd: `echo "Host: $(hostname)"; ( . /etc/os-release 2>/dev/null; echo "OS: $PRETTY_NAME (kernel $(uname -r))" ); lscpu | grep -E "^Model name|^CPU\\(s\\):|^Core\\(s\\) per socket|^Socket\\(s\\):"; echo "Mem: $(free -m | awk '/Mem:/{print $2}') MB"; echo "GPU: $(lspci | grep -iE 'vga|3d' | sed 's/.*: //' | paste -sd ', ' -)"; df -B1 --total | awk '/total/{print "Disk: "$2" "$4}'`,
   },
 ];
 
@@ -84,15 +84,18 @@ function parseWindowsReport(text) {
     const m = text.match(new RegExp(`^${label}:\\s*(.+)$`, "im"));
     return m && m[1].trim() ? m[1].trim() : null;
   };
-  const name = grab("ComputerName");
-  const model = grab("Model");
   const mem = grab("Memory");
   const out = {};
-  if (name || model) out.deviceName = [name, model].filter(Boolean).join(" · ");
+  if (grab("ComputerName")) out.computerName = grab("ComputerName");
+  if (grab("Model")) out.deviceName = grab("Model");
+  if (grab("OS")) out.osVersion = grab("OS");
   if (grab("CPU")) out.cpu = grab("CPU");
+  if (grab("Cores")) out.cores = grab("Cores");
   if (grab("Threads")) out.threads = grab("Threads");
   if (mem && Number(mem) > 0) out.memory = formatSize(Number(mem));
   if (grab("GPU")) out.gpu = grab("GPU");
+  const winRes = grab("Resolution");
+  if (winRes) out.nativeRes = winRes.replace(/\s*x\s*/i, " × ");
   let size = 0;
   let free = 0;
   let hasDisk = false;
@@ -113,15 +116,37 @@ function parseMacReport(text) {
     return m && m[1].trim() ? m[1].trim() : null;
   };
   const out = {};
-  if (grab("Model Name")) out.deviceName = grab("Model Name");
+  if (grab("Computer Name")) out.computerName = grab("Computer Name");
+  const modelName = grab("Model Name");
+  const modelId = grab("Model Identifier");
+  if (modelName)
+    out.deviceName = modelId ? `${modelName} (${modelId})` : modelName;
+  else if (modelId) out.deviceName = modelId;
+  if (grab("System Version")) out.osVersion = grab("System Version");
   const chip = grab("Chip") || grab("Processor Name");
   if (chip) out.cpu = chip;
+  // First "Total Number of Cores" is the CPU; Apple Silicon has no SMT.
   if (grab("Total Number of Cores")) out.threads = grab("Total Number of Cores");
   if (grab("Memory")) out.memory = grab("Memory");
-  if (grab("Chipset Model")) out.gpu = grab("Chipset Model");
+  if (grab("Chipset Model")) {
+    out.gpu = grab("Chipset Model");
+    // GPU core count: the "Total Number of Cores" that follows the Chipset line.
+    const chipIdx = text.search(/Chipset Model:/i);
+    if (chipIdx >= 0) {
+      const gc = text.slice(chipIdx).match(/Total Number of Cores:\s*(\d+)/i);
+      if (gc) out.gpu += ` · ${gc[1]} GPU cores`;
+    }
+  }
+  const nativeRes = text.match(/Resolution:\s*(\d+\s*x\s*\d+[^\n]*)/i);
+  if (nativeRes)
+    out.nativeRes = nativeRes[1].trim().replace(/\s*x\s*/i, " × ");
   const cap = text.match(/Capacity:\s*([\d.,]+\s*[KMGT]B)/i);
   const avail = text.match(/(?:Available|Free)[^:]*:\s*([\d.,]+\s*[KMGT]B)/i);
-  if (cap) out.disk = avail ? `${avail[1]} / ${cap[1]}` : cap[1];
+  if (cap) {
+    out.disk = avail ? `${avail[1]} / ${cap[1]}` : cap[1];
+    const medium = text.match(/Medium Type:\s*(\w+)/i);
+    if (medium) out.disk += ` · ${medium[1]}`;
+  }
   return Object.keys(out).length ? out : null;
 }
 
@@ -133,8 +158,12 @@ function parseLinuxReport(text) {
     return m && m[1].trim() ? m[1].trim() : null;
   };
   const out = {};
-  if (grab(/^Host:\s*(.+)$/im)) out.deviceName = grab(/^Host:\s*(.+)$/im);
+  if (grab(/^Host:\s*(.+)$/im)) out.computerName = grab(/^Host:\s*(.+)$/im);
+  if (grab(/^OS:\s*(.+)$/im)) out.osVersion = grab(/^OS:\s*(.+)$/im);
   if (grab(/Model name:\s*(.+)/i)) out.cpu = grab(/Model name:\s*(.+)/i);
+  const cps = grab(/^Core\(s\) per socket:\s*(\d+)/im);
+  const sockets = grab(/^Socket\(s\):\s*(\d+)/im);
+  if (cps && sockets) out.cores = String(Number(cps) * Number(sockets));
   if (grab(/^CPU\(s\):\s*(\d+)/im)) out.threads = grab(/^CPU\(s\):\s*(\d+)/im);
   const memMB = grab(/^Mem:\s*(\d+)\s*MB/im);
   if (memMB) out.memory = `${(Number(memMB) / 1024).toFixed(1)} GB`;
@@ -263,16 +292,28 @@ export default function DeviceInformation() {
     : na;
 
   const systemRows = [
-    { label: t("diOs"), value: osValue },
+    {
+      label: t("diOs"),
+      value: rep.osVersion || osValue,
+      exact: !!rep.osVersion,
+    },
     { label: t("diBrowser"), value: base.browser },
     { label: t("diArchitecture"), value: extra.architecture || na },
-    {
-      label: t("diModel"),
-      value: rep.deviceName || extra.model || na,
-      exact: !!rep.deviceName,
-    },
   ];
+  if (rep.computerName)
+    systemRows.push({
+      label: t("prComputerName"),
+      value: rep.computerName,
+      exact: true,
+    });
+  systemRows.push({
+    label: t("diModel"),
+    value: rep.deviceName || extra.model || na,
+    exact: !!rep.deviceName,
+  });
   if (rep.cpu) systemRows.push({ label: t("prCpu"), value: rep.cpu, exact: true });
+  if (rep.cores)
+    systemRows.push({ label: t("prCores"), value: rep.cores, exact: true });
   systemRows.push(
     { label: t("diCpu"), value: threadsValue, exact: !!rep.threads },
     {
@@ -292,7 +333,11 @@ export default function DeviceInformation() {
     {
       title: t("diDisplay"),
       rows: [
-        { label: t("diResolution"), value: base.resolution },
+        {
+          label: t("diResolution"),
+          value: rep.nativeRes || base.resolution,
+          exact: !!rep.nativeRes,
+        },
         { label: t("diViewport"), value: base.viewport },
         { label: t("diPixelRatio"), value: `${base.pixelRatio}×` },
         {
