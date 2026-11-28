@@ -205,6 +205,7 @@ const dict = {
     diMemory: "Approx. memory",
     diGpu: "Graphics (GPU)",
     diBatteryHealth: "Battery health",
+    diDiskHealth: "Disk health",
     diResolution: "Screen resolution",
     diViewport: "Browser window",
     diPixelRatio: "Pixel ratio",
@@ -243,7 +244,7 @@ const dict = {
     prStepsMac:
       "Open Terminal (Cmd+Space, type Terminal). Paste the command and press Return — the result is copied automatically. Switch back here and press Cmd+V.",
     prStepsLinux:
-      "Open a terminal, paste the command and press Enter, then copy the output and paste it below.",
+      "Open a terminal and run this. If xclip, xsel or wl-copy is installed the output is copied automatically — switch back and press Ctrl+V. Otherwise copy the printed text yourself.",
     prCopy: "Copy command",
     prCopied: "Copied",
     prPlaceholder:
@@ -498,6 +499,7 @@ const dict = {
     diMemory: "估算内存",
     diGpu: "显卡 (GPU)",
     diBatteryHealth: "电池健康度",
+    diDiskHealth: "硬盘健康",
     diResolution: "屏幕分辨率",
     diViewport: "浏览器窗口",
     diPixelRatio: "像素比",
@@ -535,7 +537,7 @@ const dict = {
       "按 Win+R,输入 powershell 回车。粘贴此命令并回车——结果会自动复制到剪贴板。回到本页按 Ctrl+V 粘贴即可,无需手动选中。",
     prStepsMac:
       "打开「终端」(Cmd+空格 搜 Terminal)。粘贴命令后回车——结果会自动复制。回到本页按 Cmd+V 粘贴即可。",
-    prStepsLinux: "打开终端,粘贴命令后回车,复制输出再粘贴到下面。",
+    prStepsLinux: "打开终端运行。若装有 xclip、xsel 或 wl-copy,输出会自动复制——切回本页按 Ctrl+V;否则手动复制打印出的文本。",
     prCopy: "复制命令",
     prCopied: "已复制",
     prPlaceholder: "把命令输出粘贴到这里 —— 或把保存的 .txt 文件拖进此区域…",
@@ -790,6 +792,7 @@ const dict = {
     diMemory: "Mémoire estimée",
     diGpu: "Carte graphique (GPU)",
     diBatteryHealth: "Santé de la batterie",
+    diDiskHealth: "Santé du disque",
     diResolution: "Résolution de l'écran",
     diViewport: "Fenêtre du navigateur",
     diPixelRatio: "Ratio de pixels",
@@ -828,7 +831,7 @@ const dict = {
     prStepsMac:
       "Ouvrez Terminal (Cmd+Espace, tapez Terminal). Collez la commande et Entrée — le résultat est copié automatiquement. Revenez ici et appuyez sur Cmd+V.",
     prStepsLinux:
-      "Ouvrez un terminal, collez la commande et Entrée, puis copiez la sortie et collez-la ci-dessous.",
+      "Ouvrez un terminal et lancez ceci. Si xclip, xsel ou wl-copy est installé, la sortie est copiée automatiquement — revenez ici et faites Ctrl+V. Sinon, copiez le texte affiché vous-même.",
     prCopy: "Copier la commande",
     prCopied: "Copié",
     prPlaceholder:

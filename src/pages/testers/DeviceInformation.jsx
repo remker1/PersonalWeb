@@ -55,19 +55,19 @@ const REPORT_COMMANDS = [
     os: "Windows",
     icon: "🪟",
     stepsKey: "prStepsWindows",
-    cmd: `& {$c=Get-CimInstance Win32_ComputerSystem;$o=Get-CimInstance Win32_OperatingSystem;$p=Get-CimInstance Win32_Processor;$g=Get-CimInstance Win32_VideoController;$d=Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3';'ComputerName: '+$c.Name;'Model: '+(($c.Manufacturer+' '+$c.Model).Trim());'OS: '+$o.Caption+' (build '+$o.BuildNumber+')';'Memory: '+$c.TotalPhysicalMemory;'CPU: '+($p.Name -join ', ');'Cores: '+(($p.NumberOfCores|Measure-Object -Sum).Sum);'Threads: '+(($p.NumberOfLogicalProcessors|Measure-Object -Sum).Sum);'GPU: '+($g.Name -join ', ');($g|Where-Object{$_.CurrentHorizontalResolution}|Select-Object -First 1|ForEach-Object{'Resolution: '+$_.CurrentHorizontalResolution+' x '+$_.CurrentVerticalResolution});$d|%{'Disk: '+$_.DeviceID+' '+$_.Size+' '+$_.FreeSpace};$bs=Get-CimInstance -Namespace root/wmi -ClassName BatteryStaticData -EA SilentlyContinue|Select-Object -First 1;$bf=Get-CimInstance -Namespace root/wmi -ClassName BatteryFullChargedCapacity -EA SilentlyContinue|Select-Object -First 1;$bc=Get-CimInstance -Namespace root/wmi -ClassName BatteryCycleCount -EA SilentlyContinue|Select-Object -First 1;if($bs.DesignedCapacity -and $bf.FullChargedCapacity){'BatteryDesign: '+$bs.DesignedCapacity;'BatteryFull: '+$bf.FullChargedCapacity;if($bc.CycleCount){'BatteryCycles: '+$bc.CycleCount}}else{$rp=Join-Path $env:TEMP 'battery-report.html';powercfg /batteryreport /output $rp 2>$null|Out-Null;if(Test-Path $rp){Get-Content $rp -Raw}}} | Set-Clipboard; 'Copied. Switch back to the page and press Ctrl+V.'`,
+    cmd: `& {$c=Get-CimInstance Win32_ComputerSystem;$o=Get-CimInstance Win32_OperatingSystem;$p=Get-CimInstance Win32_Processor;$g=Get-CimInstance Win32_VideoController;$d=Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3';'ComputerName: '+$c.Name;'Model: '+(($c.Manufacturer+' '+$c.Model).Trim());'OS: '+$o.Caption+' (build '+$o.BuildNumber+')';'Memory: '+$c.TotalPhysicalMemory;'CPU: '+($p.Name -join ', ');'Cores: '+(($p.NumberOfCores|Measure-Object -Sum).Sum);'Threads: '+(($p.NumberOfLogicalProcessors|Measure-Object -Sum).Sum);'GPU: '+($g.Name -join ', ');($g|Where-Object{$_.CurrentHorizontalResolution}|Select-Object -First 1|ForEach-Object{'Resolution: '+$_.CurrentHorizontalResolution+' x '+$_.CurrentVerticalResolution});$d|%{'Disk: '+$_.DeviceID+' '+$_.Size+' '+$_.FreeSpace};Get-PhysicalDisk -EA SilentlyContinue|%{'DiskHealth: '+$_.HealthStatus};$bs=Get-CimInstance -Namespace root/wmi -ClassName BatteryStaticData -EA SilentlyContinue|Select-Object -First 1;$bf=Get-CimInstance -Namespace root/wmi -ClassName BatteryFullChargedCapacity -EA SilentlyContinue|Select-Object -First 1;$bc=Get-CimInstance -Namespace root/wmi -ClassName BatteryCycleCount -EA SilentlyContinue|Select-Object -First 1;if($bs.DesignedCapacity -and $bf.FullChargedCapacity){'BatteryDesign: '+$bs.DesignedCapacity;'BatteryFull: '+$bf.FullChargedCapacity;if($bc.CycleCount){'BatteryCycles: '+$bc.CycleCount}}else{$rp=Join-Path $env:TEMP 'battery-report.html';powercfg /batteryreport /output $rp 2>$null|Out-Null;if(Test-Path $rp){Get-Content $rp -Raw}}} | Set-Clipboard; 'Copied. Switch back to the page and press Ctrl+V.'`,
   },
   {
     os: "macOS",
     icon: "🍎",
     stepsKey: "prStepsMac",
-    cmd: "{ system_profiler SPHardwareDataType SPDisplaysDataType SPStorageDataType SPSoftwareDataType; ioreg -rn AppleSmartBattery | grep -iE 'capacity|cycle'; } | pbcopy && echo 'Copied. Switch back to the page and press Cmd+V.'",
+    cmd: "{ system_profiler SPHardwareDataType SPDisplaysDataType SPStorageDataType SPNVMeDataType SPSerialATADataType SPSoftwareDataType; ioreg -rn AppleSmartBattery | grep -iE 'capacity|cycle'; } | pbcopy && echo 'Copied. Switch back to the page and press Cmd+V.'",
   },
   {
     os: "Linux",
     icon: "🐧",
     stepsKey: "prStepsLinux",
-    cmd: `echo "Host: $(hostname)"; ( . /etc/os-release 2>/dev/null; echo "OS: $PRETTY_NAME (kernel $(uname -r))" ); lscpu | grep -E "^Model name|^CPU\\(s\\):|^Core\\(s\\) per socket|^Socket\\(s\\):"; echo "Mem: $(free -m | awk '/Mem:/{print $2}') MB"; echo "GPU: $(lspci | grep -iE 'vga|3d' | sed 's/.*: //' | paste -sd ', ' -)"; df -B1 --total | awk '/total/{print "Disk: "$2" "$4}'; grep -iE 'full|cycle' /sys/class/power_supply/BAT*/uevent 2>/dev/null`,
+    cmd: `out="$({ echo "Host: $(hostname)"; ( . /etc/os-release 2>/dev/null; echo "OS: $PRETTY_NAME (kernel $(uname -r))" ); lscpu | grep -E "^Model name|^CPU\\(s\\):|^Core\\(s\\) per socket|^Socket\\(s\\):"; echo "Mem: $(free -m | awk '/Mem:/{print $2}') MB"; echo "GPU: $(lspci | grep -iE 'vga|3d' | sed 's/.*: //' | paste -sd ', ' -)"; df -B1 --total | awk '/total/{print "Disk: "$2" "$4}'; grep -iE 'full|cycle' /sys/class/power_supply/BAT*/uevent 2>/dev/null; if command -v smartctl >/dev/null 2>&1; then for dev in /dev/nvme0n1 /dev/sda /dev/sdb; do smartctl -H "$dev" 2>/dev/null | grep -iE 'overall-health|SMART Health Status' | sed 's/.*: */DiskHealth: /'; done; fi; })"; printf '%s\\n' "$out"; if command -v wl-copy >/dev/null 2>&1; then printf %s "$out" | wl-copy; echo 'Copied. Switch back to the page and press Ctrl+V.'; elif command -v xclip >/dev/null 2>&1; then printf %s "$out" | xclip -selection clipboard; echo 'Copied. Switch back to the page and press Ctrl+V.'; elif command -v xsel >/dev/null 2>&1; then printf %s "$out" | xsel -b; echo 'Copied. Switch back to the page and press Ctrl+V.'; else echo '--- No clipboard tool (install xclip, xsel or wl-copy); select the text above and copy it. ---'; fi`,
   },
 ];
 
@@ -106,6 +106,10 @@ function parseWindowsReport(text) {
     hasDisk = true;
   }
   if (hasDisk && size > 0) out.disk = `${formatSize(free)} / ${formatSize(size)}`;
+  const dh = [...text.matchAll(/^DiskHealth:\s*(.+)$/gim)]
+    .map((m) => m[1].trim())
+    .filter(Boolean);
+  if (dh.length) out.diskHealth = [...new Set(dh)].join(", ");
   return Object.keys(out).length ? out : null;
 }
 
@@ -148,6 +152,8 @@ function parseMacReport(text) {
     const medium = text.match(/Medium Type:\s*(\w+)/i);
     if (medium) out.disk += ` · ${medium[1]}`;
   }
+  const smart = text.match(/SMART Status(?:\s*\(.*?\))?:\s*([^\n]+)/i);
+  if (smart) out.diskHealth = smart[1].trim();
   return Object.keys(out).length ? out : null;
 }
 
@@ -172,6 +178,8 @@ function parseLinuxReport(text) {
   const disk = text.match(/^Disk:\s*(\d+)\s+(\d+)/im);
   if (disk && Number(disk[1]) > 0)
     out.disk = `${formatSize(Number(disk[2]))} / ${formatSize(Number(disk[1]))}`;
+  const dh = grab(/^DiskHealth:\s*(.+)$/im);
+  if (dh) out.diskHealth = dh;
   return Object.keys(out).length ? out : null;
 }
 
@@ -326,6 +334,8 @@ export default function DeviceInformation() {
     { label: t("diGpu"), value: rep.gpu || base.gpu || na, exact: !!rep.gpu }
   );
   if (rep.disk) systemRows.push({ label: t("prDisk"), value: rep.disk, exact: true });
+  if (rep.diskHealth)
+    systemRows.push({ label: t("diDiskHealth"), value: rep.diskHealth, exact: true });
 
   // Battery health from the same unified command (full-charge ÷ design capacity).
   const batteryHealths = (parsedBatteries || [])
