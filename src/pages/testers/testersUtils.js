@@ -5,9 +5,9 @@ export const IS_TESTERS_HOST =
   typeof window !== "undefined" &&
   window.location.hostname.split(".")[0] === "testers";
 
-export const TESTERS_BASE = IS_TESTERS_HOST ? "" : "/testers";
-
-export const tPath = (p) => `${TESTERS_BASE}${p}` || "/";
+// The testers app is served only on the testers.* subdomain, so paths are
+// always root-relative.
+export const tPath = (p) => p || "/";
 
 export const IS_MAC =
   typeof navigator !== "undefined" &&

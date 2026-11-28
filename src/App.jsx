@@ -54,7 +54,6 @@ function AnimatedRoutes() {
             </PageTransition>
           }
         />
-        <Route path="/testers/*" element={<TestersApp />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </AnimatePresence>
