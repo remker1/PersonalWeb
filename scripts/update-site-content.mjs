@@ -90,7 +90,7 @@ const PROJECTS_IN_ORDER = [
     description:
       "An unofficial GPA calculator that parses USask unofficial transcript PDFs and gives a quick academic standing estimate. It supports editing grades, adding future courses for simulation, and handling retaken courses by using the newest grade.",
     tags: ["Python", "Tkinter", "PDF Parsing", "Data Processing"],
-    github: "https://github.com/remker1/USask-GPA-Calculator",
+    github: "https://github.com/remker1/USask-Unofficial-GPA-Calculator",
     live: "#",
   },
 ];
