@@ -1,4 +1,4 @@
-/* Copyright (c) 2026 remker1. All rights reserved. */
+/* Copyright (c) 2026 Sihan Liu / remker1. All rights reserved. */
 import { useState, useEffect } from "react";
 import { motion } from "motion/react";
 import { useLanguage } from "../contexts/LanguageContext";
