@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Sihan Liu / remker1. All rights reserved. */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useDocTitle, useT } from "./testersUtils";
 

@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Sihan Liu / remker1. All rights reserved. */
 import { useRef } from "react";
 import { motion, useScroll, useSpring, useTransform } from "motion/react";
 import { useLanguage } from "../contexts/LanguageContext";

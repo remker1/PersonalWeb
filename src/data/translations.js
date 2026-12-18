@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Sihan Liu / remker1. All rights reserved. */
 const translations = {
   en: {
     nav: {

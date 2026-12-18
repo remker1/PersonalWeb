@@ -1,3 +1,4 @@
+-- Copyright (c) 2026 Sihan Liu / remker1. All rights reserved.
 -- Safe migration — run this in Supabase Dashboard → SQL Editor.
 -- Uses IF NOT EXISTS so it's safe to run multiple times on an existing project.
 -- Drops old conflicting policies before recreating them.

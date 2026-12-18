@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Sihan Liu / remker1. All rights reserved. */
 import { Link } from "react-router-dom";
 import { motion } from "motion/react";
 import AnimatedBackground from "../components/AnimatedBackground";

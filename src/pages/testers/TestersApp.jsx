@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Sihan Liu / remker1. All rights reserved. */
 import { Routes, Route, Navigate } from "react-router-dom";
 import { TestersLayout } from "./TestersLayout";
 import TestersHome from "./TestersHome";

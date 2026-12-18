@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Sihan Liu / remker1. All rights reserved. */
 /**
  * API client: all requests go to the Express backend.
  */

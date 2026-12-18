@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Sihan Liu / remker1. All rights reserved. */
 // GET /api/experiences        — public
 // POST /api/experiences       — admin: add one
 // PUT  /api/experiences       — admin: replace all

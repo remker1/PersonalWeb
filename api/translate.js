@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Sihan Liu / remker1. All rights reserved. */
 // POST /api/translate
 // Uses MyMemory (free, no API key) with optional email for higher limits.
 // Alternatively falls back to a self-hosted LibreTranslate if LIBRETRANSLATE_URL is set.

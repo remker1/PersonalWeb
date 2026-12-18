@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Sihan Liu / remker1. All rights reserved. */
 // GET    /api/posts        — public: published only | admin: all
 // POST   /api/posts        — admin: create post
 // GET    /api/posts/:slug  — public if published, admin sees unpublished too

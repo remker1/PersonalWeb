@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Sihan Liu / remker1. All rights reserved. */
 import { Link } from "react-router-dom";
 import { tPath, useT, useDocTitle } from "./testersUtils";
 

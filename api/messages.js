@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Sihan Liu / remker1. All rights reserved. */
 // GET /api/messages   — admin: list all
 // POST /api/messages  — public: submit contact form
 // PUT  /api/messages  — admin: replace all

@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Sihan Liu / remker1. All rights reserved. */
 // Shared helpers for all Vercel serverless API functions
 
 import { createClient } from "@supabase/supabase-js";

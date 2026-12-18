@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Sihan Liu / remker1. All rights reserved. */
 import Navbar from "../components/Navbar";
 import Hero from "../components/Hero";
 import About from "../components/About";

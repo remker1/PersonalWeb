@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Sihan Liu / remker1. All rights reserved. */
 import { Link, useLocation } from "react-router-dom";
 import { useLanguage } from "../../contexts/LanguageContext";
 import { useTheme } from "../../contexts/ThemeContext";
@@ -77,6 +78,7 @@ export function TestersLayout({ children }) {
 
       <footer className="border-t border-border py-6 text-center text-sm text-text-muted px-4">
         <p>{t("privacy")}</p>
+        <p className="mt-2">&copy; {new Date().getFullYear()} Sihan Liu / remker1</p>
         <p className="mt-2">
           <a href="https://remker1.dev" className="text-accent hover:text-accent-hover">
             {t("backToSite")}

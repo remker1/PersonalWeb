@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Sihan Liu / remker1. All rights reserved. */
 import { useState, useEffect } from "react";
 import { motion } from "motion/react";
 import { useLanguage } from "../contexts/LanguageContext";
@@ -27,7 +28,7 @@ export default function Footer() {
       <div className="max-w-4xl mx-auto">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-text-muted text-sm">
-            &copy; {new Date().getFullYear()} remker1. {t.footer.rights}
+            &copy; {new Date().getFullYear()} Sihan Liu / remker1. {t.footer.rights}
           </p>
           <p className="text-text-muted text-xs font-mono">
             {now.toLocaleDateString(locale, { weekday: "short", month: "short", day: "numeric" })}

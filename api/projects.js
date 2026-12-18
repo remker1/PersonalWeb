@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Sihan Liu / remker1. All rights reserved. */
 // GET /api/projects        — public
 // POST /api/projects       — admin: add one
 // PUT  /api/projects       — admin: replace all

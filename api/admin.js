@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Sihan Liu / remker1. All rights reserved. */
 // POST /api/admin  — legacy compatibility (ping + all old actions)
 
 import {

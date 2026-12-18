@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Sihan Liu / remker1. All rights reserved. */
 import { motion } from "motion/react";
 import { Link } from "react-router-dom";
 import { useLanguage } from "../contexts/LanguageContext";

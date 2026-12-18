@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Sihan Liu / remker1. All rights reserved. */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { IS_MAC, useT, useDocTitle } from "./testersUtils";
 

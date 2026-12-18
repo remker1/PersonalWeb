@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Sihan Liu / remker1. All rights reserved. */
 // GET  /api/network-test            — latency ping (returns tiny JSON)
 // GET  /api/network-test?bytes=N     — download test (N bytes of filler, capped)
 // POST /api/network-test             — upload test (echoes received byte count)

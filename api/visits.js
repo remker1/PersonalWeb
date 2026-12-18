@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Sihan Liu / remker1. All rights reserved. */
 // POST /api/visits         — public: record one page load ({ site: "main" | "testers" })
 // GET  /api/visits?cron=1   — send the previous day's visitor summary to Discord.
 //                             Vercel Cron authenticates with `Authorization: Bearer <CRON_SECRET>`;

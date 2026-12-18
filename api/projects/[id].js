@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Sihan Liu / remker1. All rights reserved. */
 // DELETE /api/projects/:id  — admin
 
 import { getSupabase, setCors, isAdmin, sendSiteUpdateNotification } from "../_lib.js";

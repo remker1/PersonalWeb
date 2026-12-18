@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Sihan Liu / remker1. All rights reserved. */
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { marked } from "marked";
 import { motion, AnimatePresence } from "motion/react";

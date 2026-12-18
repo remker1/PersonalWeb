@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* Copyright (c) 2026 Sihan Liu / remker1. All rights reserved. */
 /**
  * One-off script to sync the live site's Experience & Projects (Supabase)
  * with the latest resume. Static text (hero/bio/skills) is in the repo and

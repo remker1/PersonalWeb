@@ -1,3 +1,4 @@
+/* Copyright (c) 2026 Sihan Liu / remker1. All rights reserved. */
 import { useEffect, useRef, useState } from "react";
 import SpeedTest from "@cloudflare/speedtest";
 import ndt7 from "@m-lab/ndt7";
